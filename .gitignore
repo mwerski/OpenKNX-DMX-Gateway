@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# KiCad: Caches, Sperrdateien, lokale Einstellungen, automatische Backups
+fp-info-cache
+*.lck
+*.kicad_prl
+*-backups/
+
+# Claude Code: lokale Einstellungen
+.claude/settings.local.json
