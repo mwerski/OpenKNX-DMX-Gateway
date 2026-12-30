@@ -130,7 +130,9 @@ XIAO drücken.
   (DPT 251.600) oder RGB und Weiß getrennt. Zwei RGBW-Leuchten hintereinander belegen zum Beispiel die
   Startadressen 1 und 5.
 - Je Leuchte laufen Effekte direkt im Gateway: 1 Farbspiel (Moving Colors), 2 Farbkreis, 3 Farbsequenz mit bis zu
-  sechs Farben, 4 Kerze, 5 Atmen. „Effekt Start/Stopp“ startet den in der ETS gewählten Effekt, „Effekt wählen“
+  sechs Farben, 4 Kerze, 5 Atmen, 6 Atmen mit Zufallsfarben (neue Farbe je Atemzug), 7 Atmen mit Farbfolge (Farben
+  der Farbsequenz), 8 Zufallsfarben, 9 Kaminfeuer, 10 Gewitter, 11 Sonnenaufgang (läuft einmal und bleibt dann
+  hell). Dimmer unterstützen 1, 4, 5, 9, 10 und 11. „Effekt Start/Stopp“ startet den in der ETS gewählten Effekt, „Effekt wählen“
   (DPT 5.010) einen beliebigen, 0 stoppt. Helligkeit und Dimmen wirken weiter; Ausschalten oder eine neue Farbe
   beenden den Effekt. Art-Net/sACN hat auch vor Effekten Vorrang.
 - Die Statusobjekte der Leuchten melden den KNX-Sollwert, nicht den Art-Net-Wert.

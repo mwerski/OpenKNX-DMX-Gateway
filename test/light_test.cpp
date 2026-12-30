@@ -101,9 +101,69 @@ static void testEffects() {
     run(l, 600); slots(l, s); CHECK(s[0] == 255); l.stopEffect(); run(l, 500); slots(l, s); CHECK(s[0] > 120 && s[0] < 135);
     run(l, 600); CHECK(slotsAre(l, 1, {0, 0, 0, 0})); c = Light::Config();
   }
+  {  // Atmen mit Zufallsfarben: je Atemzug eine deutlich andere Farbe, ohne Sprung auch bei hohem Minimalwert
+    e.min = 100; e.durationMs = 4000; Light l; l.configure(c); l.configureEffect(e, 7); l.startEffect(Effect::BREATHE_RANDOM);
+    uint8_t old[4], peak[4] = {0}; slots(l, old); bool smooth = true, changed = true;
+    for (int i = 1; i <= 200 * 50; i++) {
+      l.tick(20); slots(l, s);
+      for (int k = 0; k < 4; k++) smooth &= s[k] - old[k] <= 6 && old[k] - s[k] <= 6;
+      memcpy(old, s, 4);
+      if (i % 200 == 100) {
+        int d = 0, top = 0;
+        for (int k = 0; k < 3; k++) { d += s[k] > peak[k] ? s[k] - peak[k] : peak[k] - s[k]; if (s[k] > top) top = s[k]; }
+        changed &= d >= 250 && top == 255 && s[3] == 0; memcpy(peak, s, 4);
+      }
+    }
+    CHECK(smooth && changed); e = Effect::Config();
+  }
+  {  // Atmen mit Farbfolge
+    e.min = 0; e.durationMs = 2000; Light l; l.configure(c); l.configureEffect(e, 1); l.startEffect(Effect::BREATHE_SEQUENCE);
+    run(l, 1000); CHECK(slotsAre(l, 1, {255, 0, 0, 0})); run(l, 1000); CHECK(slotsAre(l, 1, {0, 0, 0, 0}));
+    run(l, 1000); CHECK(slotsAre(l, 1, {0, 255, 0, 0})); run(l, 2000); CHECK(slotsAre(l, 1, {0, 0, 255, 0}));
+    run(l, 2000); CHECK(slotsAre(l, 1, {255, 0, 0, 0})); e = Effect::Config();
+  }
+  {  // Zufallsfarben: Standzeit, danach weicher Uebergang zu einer anderen Farbe
+    e.durationMs = 1000; e.holdMs = 1000; Light l; l.configure(c); l.configureEffect(e, 3); l.startEffect(Effect::RANDOM_COLORS);
+    uint8_t a[4], b[4]; bool ok = true;
+    for (int n = 0; n < 100; n++) {
+      slots(l, a); run(l, 1000); slots(l, b); ok &= memcmp(a, b, 4) == 0;
+      for (int i = 0; i < 50; i++) { slots(l, b); l.tick(20); slots(l, s); for (int k = 0; k < 4; k++) ok &= s[k] - b[k] <= 7 && b[k] - s[k] <= 7; }
+      ok &= memcmp(a, s, 4) != 0;
+    }
+    CHECK(ok); e = Effect::Config();
+  }
+  {  // Kaminfeuer: in den Grenzen, rot ueberwiegt, kein Weiss
+    e.min = 80; e.max = 200; Light l; l.configure(c); l.configureEffect(e, 5); l.startEffect(Effect::FIRE); int lo = 255, hi = 0; bool ok = true;
+    for (int i = 0; i < 5000; i++) { l.tick(20); slots(l, s); if (s[0] < lo) lo = s[0]; if (s[0] > hi) hi = s[0]; ok &= s[0] > s[1] && s[1] > s[2] && s[3] == 0; }
+    CHECK(ok && lo >= 80 && lo < 95 && hi <= 200 && hi > 185); e = Effect::Config();
+  }
+  {  // Gewitter: Grundpegel, Blitze, hoechstens drei je Sekunde auch bei kuerzester Dauer
+    for (int duration : {1, 1000, 10000}) {
+      e.durationMs = duration; Light l; l.configure(c); l.configureEffect(e, 9); l.startEffect(Effect::LIGHTNING);
+      int lo = 255, hi = 0, count = 0, last = -1000; bool ok = true; uint8_t old = 255;
+      for (int i = 0; i < 30000; i++) {
+        l.tick(20); slots(l, s); if (s[2] < lo) lo = s[2]; if (s[2] > hi) hi = s[2];
+        if (s[2] > old) { ok &= (i - last) * 20 >= 400; last = i; count++; }
+        old = s[2];
+      }
+      CHECK(ok && lo >= 20 && lo < 40 && hi > 240 && count > 30);
+    }
+    e = Effect::Config();
+  }
+  {  // Sonnenaufgang: stetig heller, ohne Versatz, bleibt am Ende stehen; auch als Dimmer
+    for (Light::Type type : {Light::RGBW, Light::DIMMER}) {
+      c.type = type; e.durationMs = 60000; e.phase = 50; Light l; l.configure(c); l.configureEffect(e, 1); l.startEffect(Effect::SUNRISE);
+      slots(l, s); CHECK(s[0] == 3); bool rising = true; uint8_t old[4]; memcpy(old, s, 4);
+      for (int i = 0; i < 3000; i++) { l.tick(20); slots(l, s); for (int k = 0; k < 4; k++) rising &= s[k] >= old[k]; memcpy(old, s, 4); }
+      CHECK(rising); run(l, 30000);
+      if (type == Light::RGBW) CHECK(slotsAre(l, 1, {255, 170, 70, 255})); else CHECK(slotsAre(l, 1, {255}));
+      CHECK(l.effect() == Effect::SUNRISE);
+    }
+    e = Effect::Config(); c = Light::Config();
+  }
   {  // Dimmer: keine Farbeffekte; unbekannte Nummern aendern nichts
     c.type = Light::DIMMER; Light l; l.configure(c); l.configureEffect(e, 1);
-    CHECK(!l.startEffect(Effect::RAINBOW) && !l.startEffect(Effect::SEQUENCE) && !l.startEffect(6) && !l.startEffect(255) && !l.on());
+    CHECK(!l.startEffect(Effect::RAINBOW) && !l.startEffect(Effect::SEQUENCE) && !l.startEffect(6) && !l.startEffect(7) && !l.startEffect(8) && !l.startEffect(12) && !l.startEffect(255) && !l.on());
     CHECK(l.startEffect(Effect::BREATHE)); run(l, 5000); CHECK(slotsAre(l, 1, {255}));
   }
 }

@@ -9,17 +9,20 @@ class Effect {
   static constexpr int MAX_COLORS = 6;
 
   // Werte wie in der ETS und im Objekt "Effekt waehlen"
-  enum Type : uint8_t { NONE = 0, MOVING = 1, RAINBOW = 2, SEQUENCE = 3, CANDLE = 4, BREATHE = 5, TYPE_COUNT };
+  enum Type : uint8_t { NONE = 0, MOVING = 1, RAINBOW = 2, SEQUENCE = 3, CANDLE = 4, BREATHE = 5,
+                        BREATHE_RANDOM = 6, BREATHE_SEQUENCE = 7, RANDOM_COLORS = 8, FIRE = 9, LIGHTNING = 10,
+                        SUNRISE = 11, TYPE_COUNT };
 
   struct Config {
-    uint32_t durationMs = 10000;  // MOVING: min bis max, RAINBOW: Umlauf, SEQUENCE: Uebergang, BREATHE: Atemzug
-    uint32_t holdMs = 0;          // SEQUENCE: Standzeit je Farbe
-    uint8_t min = 20;             // MOVING, CANDLE, BREATHE
+    uint32_t durationMs = 10000;  // MOVING: min bis max, RAINBOW: Umlauf, SEQUENCE, RANDOM_COLORS: Uebergang,
+                                  // BREATHE*: Atemzug, LIGHTNING: mittlere Pause, SUNRISE: Gesamtdauer
+    uint32_t holdMs = 0;          // SEQUENCE, RANDOM_COLORS: Standzeit je Farbe
+    uint8_t min = 20;             // MOVING, CANDLE, BREATHE*, FIRE, LIGHTNING
     uint8_t max = 255;
     bool randomBorders = true;    // MOVING: Umkehrpunkte zufaellig statt genau min/max
     bool useWhite = false;        // MOVING: Weisskanal mitbewegen
     uint8_t phase = 0;            // Versatz in Prozent, fuer mehrere Leuchten nebeneinander
-    uint8_t colorCount = 3;       // SEQUENCE: 2..MAX_COLORS
+    uint8_t colorCount = 3;       // SEQUENCE, BREATHE_SEQUENCE: 2..MAX_COLORS
     uint8_t colors[MAX_COLORS][COMPONENTS] = {{255, 0, 0, 0}, {0, 255, 0, 0}, {0, 0, 255, 0}};
   };
 
@@ -39,6 +42,9 @@ class Effect {
   float random(float from, float to);
   void nextBorder(int component);
   void nextFlicker();
+  void nextColor();
+  void tickLightning(uint32_t elapsedMs);
+  void breathe(float position, const float from[COMPONENTS], const float to[COMPONENTS]);
   void render();
 
   Config _config;
@@ -54,4 +60,8 @@ class Effect {
   float _flicker = 0;
   float _flickerTarget = 0;
   uint32_t _flickerLeft = 0;
+  int _flashes = 0;       // LIGHTNING: weitere Blitze dieser Gruppe
+  float _huePosition = 0;  // Zufallsfarbe als Position auf dem Farbkreis, 0..1
+  float _colorFrom[COMPONENTS] = {0};
+  float _colorTo[COMPONENTS] = {0};
 };

@@ -4,7 +4,7 @@
        Parameter (79 Byte): 0 Name (40)  40 Start (uint16)  42 Fade (uint16, ms)  44 DimTime (uint8, s)
        45 Bit 7 Enabled, Bit 6 OnMode, Bits 5-3 Order, Bits 2-1 Type, Bit 0 SplitWhite
        46 FxDuration (uint16, s)  48 FxHold (uint16, s)  50 FxMin  51 FxMax  52 FxPhase (%)
-       53 Bits 7-5 FxType, Bit 4 FxRandom, Bit 3 FxWhite, Bit 2 FxAfter  54 FxColors
+       53 Bits 7-4 FxType, Bit 3 FxRandom, Bit 2 FxWhite, Bit 1 FxAfter  54 FxColors
        55 sechs Farben zu je 4 Byte (R, G, B, W) -->
   <ManufacturerData>
     <Manufacturer>
@@ -29,9 +29,9 @@
                 <Parameter Id="%AID%_UP-%TT%%CC%013" Name="Ch%C%FxMax" ParameterType="%AID%_PT-DmxFxLevel" Offset="51" BitOffset="0" Text="Maximalwert (0 bis 255)" Value="255" />
                 <Parameter Id="%AID%_UP-%TT%%CC%014" Name="Ch%C%FxPhase" ParameterType="%AID%_PT-DmxFxPhase" Offset="52" BitOffset="0" Text="Versatz im Ablauf" Value="0" SuffixText=" %" />
                 <Parameter Id="%AID%_UP-%TT%%CC%015" Name="Ch%C%FxType" ParameterType="%AID%_PT-DmxFxType" Offset="53" BitOffset="0" Text="Effekt bei Start" Value="1" />
-                <Parameter Id="%AID%_UP-%TT%%CC%016" Name="Ch%C%FxRandom" ParameterType="%AID%_PT-OnOffYesNo" Offset="53" BitOffset="3" Text="Zufällige Umkehrpunkte" Value="1" />
-                <Parameter Id="%AID%_UP-%TT%%CC%017" Name="Ch%C%FxWhite" ParameterType="%AID%_PT-OnOffYesNo" Offset="53" BitOffset="4" Text="Weißkanal mitbewegen" Value="0" />
-                <Parameter Id="%AID%_UP-%TT%%CC%018" Name="Ch%C%FxAfter" ParameterType="%AID%_PT-DmxFxAfter" Offset="53" BitOffset="5" Text="Nach dem Stoppen" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%%CC%016" Name="Ch%C%FxRandom" ParameterType="%AID%_PT-OnOffYesNo" Offset="53" BitOffset="4" Text="Zufällige Umkehrpunkte" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%%CC%017" Name="Ch%C%FxWhite" ParameterType="%AID%_PT-OnOffYesNo" Offset="53" BitOffset="5" Text="Weißkanal mitbewegen" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%018" Name="Ch%C%FxAfter" ParameterType="%AID%_PT-DmxFxAfter" Offset="53" BitOffset="6" Text="Nach dem Stoppen" Value="1" />
                 <Parameter Id="%AID%_UP-%TT%%CC%019" Name="Ch%C%FxColors" ParameterType="%AID%_PT-DmxFxColors" Offset="54" BitOffset="0" Text="Anzahl Farben" Value="3" />
                 <Parameter Id="%AID%_UP-%TT%%CC%020" Name="Ch%C%FxColor1" ParameterType="%AID%_PT-ValueColor" Offset="55" BitOffset="0" Text="Farbe 1" Value="#FF0000" />
                 <Parameter Id="%AID%_UP-%TT%%CC%021" Name="Ch%C%FxWhite1" ParameterType="%AID%_PT-DmxFxLevel" Offset="58" BitOffset="0" Text="Farbe 1: Weißanteil (0 bis 255)" Value="0" />
@@ -155,13 +155,16 @@
                       <ParameterRefRef RefId="%AID%_UP-%TT%%CC%004_R-%TT%%CC%00401" IndentLevel="1" />
                       <ParameterSeparator Id="%AID%_PS-%TT%%CC%H3" Text="Effekte" UIHint="Headline" />
                       <ParameterRefRef RefId="%AID%_UP-%TT%%CC%015_R-%TT%%CC%01501" IndentLevel="1" />
-                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%I2" Text="Das Objekt „Effekt wählen“ startet jeden Effekt direkt: 0 Stopp, 1 Farbspiel, 2 Farbkreis, 3 Farbsequenz, 4 Kerze, 5 Atmen. Farbkreis und Farbsequenz benötigen eine RGB- oder RGBW-Leuchte. Die folgenden Werte gelten für alle Effekte der Leuchte." UIHint="Information" />
+                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%I2" Text="Das Objekt „Effekt wählen“ startet jeden Effekt direkt: 0 Stopp, 1 Farbspiel, 2 Farbkreis, 3 Farbsequenz, 4 Kerze, 5 Atmen, 6 Atmen mit Zufallsfarben, 7 Atmen mit Farbfolge, 8 Zufallsfarben, 9 Kaminfeuer, 10 Gewitter, 11 Sonnenaufgang." UIHint="Information" />
+                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%I6" Text="Die Effekte 2, 3, 6, 7 und 8 benötigen eine RGB- oder RGBW-Leuchte. Die folgenden Werte gelten für alle Effekte der Leuchte." UIHint="Information" />
                       <ParameterRefRef RefId="%AID%_UP-%TT%%CC%018_R-%TT%%CC%01801" IndentLevel="1" />
                       <ParameterRefRef RefId="%AID%_UP-%TT%%CC%010_R-%TT%%CC%01001" IndentLevel="1" />
-                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%I3" Text="Dauer: Farbspiel vom Minimal- zum Maximalwert, Farbkreis ein Umlauf, Farbsequenz ein Übergang, Atmen ein Atemzug." UIHint="Information" />
+                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%I3" Text="Dauer: Farbspiel vom Minimal- zum Maximalwert, Farbkreis ein Umlauf, Farbsequenz und Zufallsfarben ein Übergang, Atmen ein Atemzug, Gewitter mittlere Pause zwischen Blitzgruppen, Sonnenaufgang gesamter Verlauf (z. B. 1800 s)." UIHint="Information" />
+                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%I7" Text="Kerze und Kaminfeuer nutzen die Dauer nicht. Der Sonnenaufgang läuft einmal und bleibt danach hell stehen." UIHint="Information" />
                       <ParameterRefRef RefId="%AID%_UP-%TT%%CC%014_R-%TT%%CC%01401" IndentLevel="1" />
-                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%I4" Text="Der Versatz lässt mehrere gemeinsam gestartete Leuchten zeitlich verschoben laufen. Er wirkt nicht bei Kerze und bei Farbspiel mit zufälligen Umkehrpunkten." UIHint="Information" />
-                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%H4" Text="Farbspiel, Kerze und Atmen" UIHint="Headline" />
+                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%I4" Text="Der Versatz lässt mehrere gemeinsam gestartete Leuchten zeitlich verschoben laufen. Er wirkt nicht bei Kerze, Kaminfeuer, Gewitter, Sonnenaufgang und bei Farbspiel mit zufälligen Umkehrpunkten." UIHint="Information" />
+                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%H4" Text="Helligkeitsbereich und Farbspiel" UIHint="Headline" />
+                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%I8" Text="Der Bereich gilt für Farbspiel, Kerze, Kaminfeuer, Gewitter und alle Atmen-Effekte. Beim Sonnenaufgang zählt nur der Maximalwert." UIHint="Information" />
                       <ParameterRefRef RefId="%AID%_UP-%TT%%CC%012_R-%TT%%CC%01201" IndentLevel="1" />
                       <ParameterRefRef RefId="%AID%_UP-%TT%%CC%013_R-%TT%%CC%01301" IndentLevel="1" />
                       <ParameterRefRef RefId="%AID%_UP-%TT%%CC%016_R-%TT%%CC%01601" IndentLevel="1" />
@@ -172,7 +175,7 @@
                       </choose>
                       <choose ParamRefId="%AID%_UP-%TT%%CC%008_R-%TT%%CC%00801">
                         <when test="1 2">
-                          <ParameterSeparator Id="%AID%_PS-%TT%%CC%H5" Text="Farbsequenz" UIHint="Headline" />
+                          <ParameterSeparator Id="%AID%_PS-%TT%%CC%H5" Text="Farbsequenz, Atmen mit Farbfolge und Zufallsfarben" UIHint="Headline" />
                           <ParameterRefRef RefId="%AID%_UP-%TT%%CC%011_R-%TT%%CC%01101" IndentLevel="1" />
                           <ParameterRefRef RefId="%AID%_UP-%TT%%CC%019_R-%TT%%CC%01901" IndentLevel="1" />
                           <ParameterRefRef RefId="%AID%_UP-%TT%%CC%020_R-%TT%%CC%02001" IndentLevel="1" />

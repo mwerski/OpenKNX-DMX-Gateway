@@ -16,7 +16,7 @@
 #define MAIN_FirmwareName "p3 DMX Gateway"
 #define MAIN_OpenKnxId 0xFE
 #define MAIN_ApplicationNumber 6
-#define MAIN_ApplicationVersion 2
+#define MAIN_ApplicationVersion 3
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 1580
 #define MAIN_MaxKoNumber 257
@@ -344,18 +344,18 @@
 #define DMX_ChFxMin                             50      // uint8_t
 #define DMX_ChFxMax                             51      // uint8_t
 #define DMX_ChFxPhase                           52      // uint8_t
-#define DMX_ChFxType                            53      // 3 Bits, Bit 7-5
-#define     DMX_ChFxTypeMask 0xE0
-#define     DMX_ChFxTypeShift 5
-#define DMX_ChFxRandom                          53      // 1 Bit, Bit 4
-#define     DMX_ChFxRandomMask 0x10
-#define     DMX_ChFxRandomShift 4
-#define DMX_ChFxWhite                           53      // 1 Bit, Bit 3
-#define     DMX_ChFxWhiteMask 0x08
-#define     DMX_ChFxWhiteShift 3
-#define DMX_ChFxAfter                           53      // 1 Bit, Bit 2
-#define     DMX_ChFxAfterMask 0x04
-#define     DMX_ChFxAfterShift 2
+#define DMX_ChFxType                            53      // 4 Bits, Bit 7-4
+#define     DMX_ChFxTypeMask 0xF0
+#define     DMX_ChFxTypeShift 4
+#define DMX_ChFxRandom                          53      // 1 Bit, Bit 3
+#define     DMX_ChFxRandomMask 0x08
+#define     DMX_ChFxRandomShift 3
+#define DMX_ChFxWhite                           53      // 1 Bit, Bit 2
+#define     DMX_ChFxWhiteMask 0x04
+#define     DMX_ChFxWhiteShift 2
+#define DMX_ChFxAfter                           53      // 1 Bit, Bit 1
+#define     DMX_ChFxAfterMask 0x02
+#define     DMX_ChFxAfterShift 1
 #define DMX_ChFxColors                          54      // uint8_t
 #define DMX_ChFxColor1                          55      // 24 Bits, Bit 31-8
 #define     DMX_ChFxColor1Mask 0xFFFFFF00

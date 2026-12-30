@@ -74,12 +74,18 @@
                 <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="2" maxInclusive="6" />
               </ParameterType>
               <ParameterType Id="%AID%_PT-DmxFxType" Name="DmxFxType">
-                <TypeRestriction Base="Value" SizeInBit="3">
+                <TypeRestriction Base="Value" SizeInBit="4">
                   <Enumeration Text="1: Farbspiel (Moving Colors)" Value="1" Id="%ENID%" />
                   <Enumeration Text="2: Farbkreis" Value="2" Id="%ENID%" />
                   <Enumeration Text="3: Farbsequenz" Value="3" Id="%ENID%" />
                   <Enumeration Text="4: Kerze" Value="4" Id="%ENID%" />
                   <Enumeration Text="5: Atmen" Value="5" Id="%ENID%" />
+                  <Enumeration Text="6: Atmen mit Zufallsfarben" Value="6" Id="%ENID%" />
+                  <Enumeration Text="7: Atmen mit Farbfolge" Value="7" Id="%ENID%" />
+                  <Enumeration Text="8: Zufallsfarben" Value="8" Id="%ENID%" />
+                  <Enumeration Text="9: Kaminfeuer" Value="9" Id="%ENID%" />
+                  <Enumeration Text="10: Gewitter" Value="10" Id="%ENID%" />
+                  <Enumeration Text="11: Sonnenaufgang" Value="11" Id="%ENID%" />
                 </TypeRestriction>
               </ParameterType>
               <ParameterType Id="%AID%_PT-DmxFxAfter" Name="DmxFxAfter">

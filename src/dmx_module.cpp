@@ -349,6 +349,10 @@ void DmxModule::updateOutput(bool force) {
 
   bool lightsOn = false;
   for (uint8_t value : slots) lightsOn |= value != 0;
+  // Effekte wie Atmen oder Gewitter werden kurz dunkel, die Leuchte gilt trotzdem als an
+  if (!_netActive)
+    for (const DmxChannel &channel : _channels)
+      lightsOn |= channel.enabled() && channel.light.on() && channel.light.addressValid();
   if (lightsOn != _lightsOn) {
     _lightsOn = lightsOn;
     FrontPanel::setLed(FrontPanel::LED_LIGHTS, lightsOn);
