@@ -245,6 +245,20 @@ int main() {
     l.setBrightness(100); l.dim(true, 3); for (int i = 0; i < 300; i++) l.tick(20);
     CHECK(l.brightness() == 164);  // 25 %
   }
+  {  // Anzeigefarbe: jede Farbreihenfolge, Weissanteil, Dimmer, Netzwerkwerte, ungueltige Adresse
+    uint8_t s[512] = {0}, p[3];
+    auto is = [&](const Light &l, int r, int g, int b) { l.preview(s, p); return p[0] == r && p[1] == g && p[2] == b; };
+    c = Light::Config(); c.start = 10;
+    for (int o = 0; o < 6; o++) { c.order = o; Light l; l.configure(c); set(l, 30, 20, 10); l.write(s); CHECK(is(l, 30, 20, 10)); }
+    c.order = 0; Light l; l.configure(c);
+    set(l, 0, 0, 0, 255); l.write(s); CHECK(is(l, 255, 170, 90));
+    set(l, 255, 0, 0, 255); l.write(s); l.preview(s, p); CHECK(p[0] == 255 && p[1] == 85 && p[2] == 45);
+    s[9] = 1; s[10] = 2; s[11] = 3; s[12] = 0; CHECK(is(l, 1, 2, 3));  // zaehlt, was ausgegeben wird
+    c.type = Light::RGB; Light r; r.configure(c); s[12] = 200; CHECK(is(r, 1, 2, 3));  // fremder Slot dahinter
+    c.type = Light::DIMMER; Light d; d.configure(c); s[9] = 255; CHECK(is(d, 255, 170, 90)); s[9] = 0; CHECK(is(d, 0, 0, 0));
+    c.type = Light::RGBW; c.start = 510; Light x; x.configure(c); s[509] = 255; CHECK(is(x, 0, 0, 0));
+    c = Light::Config();
+  }
   if (failures) printf("%d Fehler\n", failures); else printf("Alle Tests bestanden\n");
   return failures != 0;
 }

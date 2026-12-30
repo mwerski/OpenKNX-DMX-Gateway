@@ -6,6 +6,8 @@
 #include <NetworkModule.h>
 
 #include "front_panel.h"
+#include "pins.h"
+#include "status_leds.h"
 
 DmxModule openknxDmxModule;
 
@@ -176,6 +178,7 @@ void DmxModule::setup(bool configured) {
   }
 
   FrontPanel::begin(_sacn ? 'S' : 'A');
+  StatusLeds::begin(PIN_STATUS_LEDS, configured ? ParamDMX_LedBrightness : 0);
   FrontPanel::setLed(FrontPanel::LED_DMX_ACTIVE, _active);
   FrontPanel::setIdleText("Network", "no link");
   FrontPanel::showMessage("Net-Mode", _sacn ? "sACN" : "Art-Net");
@@ -326,11 +329,22 @@ void DmxModule::updateLights() {
     channel.sendChangedState();
   }
   updateOutput();
+  updateStatusLeds();
 
   if (knx.progMode() != _progMode) {
     _progMode = knx.progMode();
     FrontPanel::setProgMode(_progMode);
   }
+}
+
+// Die LEDs zeigen, was die ersten beiden Leuchten wirklich bekommen, auch aus dem Netzwerk
+void DmxModule::updateStatusLeds() {
+  for (int i = 0; i < StatusLeds::COUNT && i < DMX_ChannelCount; i++) {
+    uint8_t rgb[3] = {0, 0, 0};
+    if (_channels[i].enabled()) _channels[i].light.preview(_outSlots, rgb);
+    StatusLeds::set(i, rgb);
+  }
+  StatusLeds::update();
 }
 
 // Bei abgeschalteter DMX-Ausgabe bleibt das zuletzt gesendete Bild stehen.

@@ -40,6 +40,10 @@ class Light {
   void tick(uint32_t elapsedMs);
   void write(uint8_t *slots) const;  // slots[0] ist DMX-Adresse 1
 
+  // Anzeigefarbe der Leuchte aus den tatsaechlich ausgegebenen Slots, fuer eine RGB-Status-LED.
+  // Weissanteil und Dimmer erscheinen warmweiss.
+  void preview(const uint8_t *slots, uint8_t rgb[3]) const;
+
   Type type() const { return _config.type; }
   bool on() const { return _on; }
   bool dimming() const { return _dimming; }
@@ -48,6 +52,7 @@ class Light {
 
  private:
   static constexpr int MAX_SLOTS = Effect::COMPONENTS;
+  int componentAt(int slot) const;  // Farbkomponente (R, G, B, W) eines Slots
   int slotCount() const { return _config.type == DIMMER ? 1 : _config.type == RGB ? 3 : 4; }
   void computeTarget();
   void retarget(bool immediate);

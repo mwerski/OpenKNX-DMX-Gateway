@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
   <!-- Modul DMX, gemeinsamer Teil.
-       Parameter (4 Byte): 0 Protocol (uint8)  1 Universe (uint8)  2 NetTimeout (uint16, s) -->
+       Parameter (5 Byte): 0 Protocol (uint8)  1 Universe (uint8)  2 NetTimeout (uint16, s)
+       4 LedBrightness (uint8, %) -->
   <ManufacturerData>
     <Manufacturer>
       <ApplicationPrograms>
@@ -19,6 +20,9 @@
               </ParameterType>
               <ParameterType Id="%AID%_PT-DmxTimeout" Name="DmxTimeout">
                 <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="1" maxInclusive="3600" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxLedBrightness" Name="DmxLedBrightness">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="100" />
               </ParameterType>
               <ParameterType Id="%AID%_PT-DmxStart" Name="DmxStart">
                 <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="1" maxInclusive="512" />
@@ -96,17 +100,19 @@
               </ParameterType>
             </ParameterTypes>
             <Parameters>
-              <Union SizeInBit="32">
+              <Union SizeInBit="40">
                 <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
                 <Parameter Id="%AID%_UP-%TT%00001" Name="Protocol" ParameterType="%AID%_PT-DmxProtocol" Offset="0" BitOffset="0" Text="Netzwerkprotokoll" Value="0" />
                 <Parameter Id="%AID%_UP-%TT%00002" Name="Universe" ParameterType="%AID%_PT-DmxUniverse" Offset="1" BitOffset="0" Text="Universum" Value="0" />
                 <Parameter Id="%AID%_UP-%TT%00003" Name="NetTimeout" ParameterType="%AID%_PT-DmxTimeout" Offset="2" BitOffset="0" Text="Rückfall auf KNX nach" Value="10" SuffixText=" s" />
+                <Parameter Id="%AID%_UP-%TT%00004" Name="LedBrightness" ParameterType="%AID%_PT-DmxLedBrightness" Offset="4" BitOffset="0" Text="Maximale Helligkeit" Value="60" SuffixText=" %" />
               </Union>
             </Parameters>
             <ParameterRefs>
               <ParameterRef Id="%AID%_UP-%TT%00001_R-%TT%0000101" RefId="%AID%_UP-%TT%00001" />
               <ParameterRef Id="%AID%_UP-%TT%00002_R-%TT%0000201" RefId="%AID%_UP-%TT%00002" />
               <ParameterRef Id="%AID%_UP-%TT%00003_R-%TT%0000301" RefId="%AID%_UP-%TT%00003" />
+              <ParameterRef Id="%AID%_UP-%TT%00004_R-%TT%0000401" RefId="%AID%_UP-%TT%00004" />
             </ParameterRefs>
             <ComObjectTable>
               <ComObject Id="%AID%_O-%TT%00001" Name="Active" Text="DMX-Ausgabe" Number="1" FunctionText="Eingang, Ein/Aus" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
@@ -134,6 +140,9 @@
                 <ParameterSeparator Id="%AID%_PS-nnn" Text="Art-Net zählt Universen ab 0 (Subnetz × 16 + Universum), sACN ab 1." UIHint="Information" />
                 <ParameterRefRef RefId="%AID%_UP-%TT%00003_R-%TT%0000301" IndentLevel="1" />
                 <ParameterSeparator Id="%AID%_PS-nnn" Text="Solange Daten über das Netzwerk eintreffen, bestimmen diese die DMX-Ausgabe. KNX-Befehle werden gespeichert und gelten, sobald die Daten für die eingestellte Zeit ausbleiben." UIHint="Information" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Status-LEDs der Frontplatine" UIHint="Headline" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00004_R-%TT%0000401" IndentLevel="1" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Zwei Farb-LEDs zeigen die Ausgabe der Leuchten 1 und 2. 0 % schaltet sie ab. Nur wirksam mit einer Frontplatine mit WS2812 und dafür erstellter Firmware." UIHint="Information" />
                 <ComObjectRefRef RefId="%AID%_O-%TT%00001_R-%TT%0000101" />
                 <ComObjectRefRef RefId="%AID%_O-%TT%00002_R-%TT%0000201" />
                 <ComObjectRefRef RefId="%AID%_O-%TT%00003_R-%TT%0000301" />

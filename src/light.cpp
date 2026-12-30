@@ -3,6 +3,7 @@
 namespace {
 constexpr float MIN_BRIGHTNESS = 1;
 constexpr float MAX_BRIGHTNESS = 255;
+constexpr float WARM_WHITE[3] = {255, 170, 90};  // Darstellung von Weiss auf einer RGB-LED
 
 uint8_t toByte(float value) {
   return value <= 0 ? 0 : value >= 255 ? 255 : static_cast<uint8_t>(value + 0.5f);
@@ -128,14 +129,32 @@ void Light::tick(uint32_t elapsedMs) {
   _fading = !done;
 }
 
-void Light::write(uint8_t *slots) const {
+int Light::componentAt(int slot) const {
   static const uint8_t ORDER[6][3] = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+  if (_config.type == DIMMER || slot == 3) return slot;
+  return ORDER[_config.order < 6 ? _config.order : 0][slot];
+}
+
+void Light::write(uint8_t *slots) const {
   if (!addressValid()) return;
-  const uint8_t *order = ORDER[_config.order < 6 ? _config.order : 0];
-  for (int i = 0; i < slotCount(); i++) {
-    const int component = _config.type == DIMMER || i == 3 ? i : order[i];
-    slots[_config.start - 1 + i] = toByte(_current[component]);
+  for (int i = 0; i < slotCount(); i++) slots[_config.start - 1 + i] = toByte(_current[componentAt(i)]);
+}
+
+void Light::preview(const uint8_t *slots, uint8_t rgb[3]) const {
+  rgb[0] = rgb[1] = rgb[2] = 0;
+  if (!addressValid()) return;
+  uint8_t value[MAX_SLOTS] = {0};
+  for (int i = 0; i < slotCount(); i++) value[componentAt(i)] = slots[_config.start - 1 + i];
+  if (_config.type == DIMMER) {
+    value[3] = value[0];
+    value[0] = 0;
   }
+  float mixed[3], max = 255;
+  for (int i = 0; i < 3; i++) {
+    mixed[i] = value[i] + WARM_WHITE[i] * value[3] / 255;
+    if (mixed[i] > max) max = mixed[i];
+  }
+  for (int i = 0; i < 3; i++) rgb[i] = toByte(mixed[i] * 255 / max);  // Farbton bleibt erhalten
 }
 
 uint8_t Light::brightness() const { return _on ? toByte(_brightness) : 0; }

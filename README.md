@@ -135,6 +135,11 @@ XIAO drücken.
   hell). Dimmer unterstützen 1, 4, 5, 9, 10 und 11. „Effekt Start/Stopp“ startet den in der ETS gewählten Effekt, „Effekt wählen“
   (DPT 5.010) einen beliebigen, 0 stoppt. Helligkeit und Dimmen wirken weiter; Ausschalten oder eine neue Farbe
   beenden den Effekt. Art-Net/sACN hat auch vor Effekten Vorrang.
+- Zwei WS2812 auf einer neuen Frontplatine (Datenleitung an J3 Pin 5) zeigen die Farbe der Leuchten 1 und 2, so wie
+  sie auf dem DMX-Bus ausgegeben wird, also auch bei Effekten und Art-Net/sACN. Weißanteil und Dimmer erscheinen
+  warmweiß. Die maximale Helligkeit ist in der ETS einstellbar (Vorgabe 60 %, 0 % schaltet die LEDs ab).
+  Dazu in `platformio.ini` das Build-Flag `STATUS_LEDS` aktivieren, **nicht** bei den bisherigen
+  Frontplatinen: Dort liegt der INT-Ausgang des PCF8574 auf dieser Leitung.
 - Die Statusobjekte der Leuchten melden den KNX-Sollwert, nicht den Art-Net-Wert.
 
 ## Lizenz

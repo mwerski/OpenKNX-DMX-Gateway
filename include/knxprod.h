@@ -16,9 +16,9 @@
 #define MAIN_FirmwareName "p3 DMX Gateway"
 #define MAIN_OpenKnxId 0xFE
 #define MAIN_ApplicationNumber 6
-#define MAIN_ApplicationVersion 3
+#define MAIN_ApplicationVersion 4
 #define MAIN_ApplicationEncoding iso-8859-15
-#define MAIN_ParameterSize 1580
+#define MAIN_ParameterSize 1581
 #define MAIN_MaxKoNumber 257
 #define MAIN_OrderNumber "OpenKnxDmxGateway"
 #define BASE_ModuleVersion 25
@@ -284,6 +284,7 @@
 #define DMX_Protocol                            312      // 8 Bits, Bit 7-0
 #define DMX_Universe                            313      // uint8_t
 #define DMX_NetTimeout                          314      // uint16_t
+#define DMX_LedBrightness                       316      // uint8_t
 
 // Netzwerkprotokoll
 #define ParamDMX_Protocol                            (knx.paramByte(DMX_Protocol))
@@ -291,6 +292,8 @@
 #define ParamDMX_Universe                            (knx.paramByte(DMX_Universe))
 // Rückfall auf KNX nach
 #define ParamDMX_NetTimeout                          (knx.paramWord(DMX_NetTimeout))
+// Maximale Helligkeit
+#define ParamDMX_LedBrightness                       (knx.paramByte(DMX_LedBrightness))
 
 #define DMX_KoActive 21
 #define DMX_KoActiveState 22
@@ -315,7 +318,7 @@
 #define DMX_ChannelCount 16
 
 // Parameter per channel
-#define DMX_ParamBlockOffset 316
+#define DMX_ParamBlockOffset 317
 #define DMX_ParamBlockSize 79
 #define DMX_ParamCalcIndex(index) (index + DMX_ParamBlockOffset + _channelIndex * DMX_ParamBlockSize)
 

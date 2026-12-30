@@ -52,6 +52,7 @@ class DmxModule : public OpenKNX::Module {
   void handleKeys();
   void updateLights();
   void updateOutput(bool force = false);
+  void updateStatusLeds();
   void setActive(bool active);
   void allOff();
   void sendState(GroupObject &ko, bool value, const Dpt &dpt);
