@@ -1,16 +1,11 @@
-# macOS
 .DS_Store
 
-# KiCad: Caches, Sperrdateien, lokale Einstellungen, automatische Backups
-fp-info-cache
-*.lck
-*.kicad_prl
-*-backups/
-
-# Claude Code: lokale Einstellungen
-.claude/settings.local.json
-
-# PlatformIO
-.pio/
-.vscode/*
-!.vscode/extensions.json
+# Dateien des Branches main, die beim Wechsel liegen bleiben
+/.pio/
+/.vscode/
+/.claude/
+/hardware/
+/include/
+/lib/
+/release/
+/src/
