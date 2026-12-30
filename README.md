@@ -39,3 +39,16 @@ sein unveränderter Ursprung unter dem Tag `initial-version`.
   (DPT 5.010) einen beliebigen, 0 stoppt. Helligkeit und Dimmen wirken weiter; Ausschalten oder eine neue Farbe
   beenden den Effekt. Art-Net/sACN hat auch vor Effekten Vorrang.
 - Die Statusobjekte der Leuchten melden den KNX-Sollwert, nicht den Art-Net-Wert.
+
+## Lizenz
+
+Der eigene Code (Firmware, ETS-Applikation, Skripte) steht unter der [GPL-3.0](LICENSE).
+Für Bibliotheken gelten deren eigene Lizenzen:
+
+| Bibliothek | Lizenz |
+|---|---|
+| `knx`, `OGM-Common`, `OGM-HardwareConfig`, `OFM-Network` | GPL-3.0 |
+| `OFM-ConfigTransfer` | AGPL-3.0 |
+| `LXDMXEthernet_library`, `U8g2` | BSD, siehe `LICENSE` im jeweiligen Ordner |
+
+Wer die fertige Firmware weitergibt, muss wegen `OFM-ConfigTransfer` auch die Bedingungen der AGPL-3.0 beachten.
