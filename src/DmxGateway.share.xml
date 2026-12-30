@@ -21,7 +21,7 @@
                 <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="1" maxInclusive="3600" />
               </ParameterType>
               <ParameterType Id="%AID%_PT-DmxStart" Name="DmxStart">
-                <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="1" maxInclusive="510" />
+                <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="1" maxInclusive="512" />
               </ParameterType>
               <ParameterType Id="%AID%_PT-DmxFade" Name="DmxFade">
                 <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="0" maxInclusive="60000" />
@@ -43,6 +43,49 @@
                   <Enumeration Text="GBR" Value="3" Id="%ENID%" />
                   <Enumeration Text="BRG" Value="4" Id="%ENID%" />
                   <Enumeration Text="BGR" Value="5" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxType" Name="DmxType">
+                <TypeRestriction Base="Value" SizeInBit="2">
+                  <Enumeration Text="Dimmer (1 Kanal)" Value="0" Id="%ENID%" />
+                  <Enumeration Text="RGB" Value="1" Id="%ENID%" />
+                  <Enumeration Text="RGBW" Value="2" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxColorObjects" Name="DmxColorObjects">
+                <TypeRestriction Base="Value" SizeInBit="1">
+                  <Enumeration Text="Ein Objekt RGBW (DPT 251.600)" Value="0" Id="%ENID%" />
+                  <Enumeration Text="RGB (DPT 232.600) und Weiß (DPT 5.001) getrennt" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxFxDuration" Name="DmxFxDuration">
+                <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="1" maxInclusive="3600" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxFxHold" Name="DmxFxHold">
+                <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="0" maxInclusive="3600" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxFxLevel" Name="DmxFxLevel">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxFxPhase" Name="DmxFxPhase">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="99" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxFxColors" Name="DmxFxColors">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="2" maxInclusive="6" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxFxType" Name="DmxFxType">
+                <TypeRestriction Base="Value" SizeInBit="3">
+                  <Enumeration Text="1: Farbspiel (Moving Colors)" Value="1" Id="%ENID%" />
+                  <Enumeration Text="2: Farbkreis" Value="2" Id="%ENID%" />
+                  <Enumeration Text="3: Farbsequenz" Value="3" Id="%ENID%" />
+                  <Enumeration Text="4: Kerze" Value="4" Id="%ENID%" />
+                  <Enumeration Text="5: Atmen" Value="5" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxFxAfter" Name="DmxFxAfter">
+                <TypeRestriction Base="Value" SizeInBit="1">
+                  <Enumeration Text="Vorheriger Zustand" Value="0" Id="%ENID%" />
+                  <Enumeration Text="Aus" Value="1" Id="%ENID%" />
                 </TypeRestriction>
               </ParameterType>
             </ParameterTypes>

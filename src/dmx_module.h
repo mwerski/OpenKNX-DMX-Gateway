@@ -4,9 +4,9 @@
 #include <OpenKNX.h>
 
 #include "dmx_output.h"
-#include "rgb_light.h"
+#include "light.h"
 
-// Eine RGB-Leuchte mit ihren KNX-Objekten und ETS-Parametern.
+// Eine Leuchte mit ihren KNX-Objekten und ETS-Parametern.
 class DmxChannel : public OpenKNX::Channel {
  public:
   void begin(uint8_t index);
@@ -16,13 +16,18 @@ class DmxChannel : public OpenKNX::Channel {
   void sendChangedState();
 
   bool enabled() const { return _enabled; }
-  RgbLight light;
+  Light light;
 
  private:
+  void startEffect(uint8_t type);
+  void sendColor(const uint8_t rgbw[4], bool send);
+
   bool _enabled = false;
+  bool _splitWhite = false;  // RGB und Weiss als getrennte Objekte statt DPT 251.600
   bool _sentOn = false;
   uint8_t _sentBrightness = 0;
-  uint8_t _sentColor[3] = {0, 0, 0};
+  uint8_t _sentEffect = 0;
+  uint8_t _sentColor[4] = {0, 0, 0, 0};
 };
 
 // Empfaengt Art-Net/sACN, mischt die KNX-Leuchten dazu und gibt DMX aus.

@@ -16,10 +16,10 @@
 #define MAIN_FirmwareName "DMX Gateway"
 #define MAIN_OpenKnxId 0xFE
 #define MAIN_ApplicationNumber 6
-#define MAIN_ApplicationVersion 1
+#define MAIN_ApplicationVersion 2
 #define MAIN_ApplicationEncoding iso-8859-15
-#define MAIN_ParameterSize 1052
-#define MAIN_MaxKoNumber 161
+#define MAIN_ParameterSize 1580
+#define MAIN_MaxKoNumber 257
 #define MAIN_OrderNumber "OpenKnxDmxGateway"
 #define BASE_ModuleVersion 25
 #define NET_ModuleVersion 8
@@ -316,7 +316,7 @@
 
 // Parameter per channel
 #define DMX_ParamBlockOffset 316
-#define DMX_ParamBlockSize 46
+#define DMX_ParamBlockSize 79
 #define DMX_ParamCalcIndex(index) (index + DMX_ParamBlockOffset + _channelIndex * DMX_ParamBlockSize)
 
 #define DMX_ChName                               0      // char*, 40 Byte
@@ -333,6 +333,54 @@
 #define DMX_ChOrder                             45      // 3 Bits, Bit 5-3
 #define     DMX_ChOrderMask 0x38
 #define     DMX_ChOrderShift 3
+#define DMX_ChType                              45      // 2 Bits, Bit 2-1
+#define     DMX_ChTypeMask 0x06
+#define     DMX_ChTypeShift 1
+#define DMX_ChSplitWhite                        45      // 1 Bit, Bit 0
+#define     DMX_ChSplitWhiteMask 0x01
+#define     DMX_ChSplitWhiteShift 0
+#define DMX_ChFxDuration                        46      // uint16_t
+#define DMX_ChFxHold                            48      // uint16_t
+#define DMX_ChFxMin                             50      // uint8_t
+#define DMX_ChFxMax                             51      // uint8_t
+#define DMX_ChFxPhase                           52      // uint8_t
+#define DMX_ChFxType                            53      // 3 Bits, Bit 7-5
+#define     DMX_ChFxTypeMask 0xE0
+#define     DMX_ChFxTypeShift 5
+#define DMX_ChFxRandom                          53      // 1 Bit, Bit 4
+#define     DMX_ChFxRandomMask 0x10
+#define     DMX_ChFxRandomShift 4
+#define DMX_ChFxWhite                           53      // 1 Bit, Bit 3
+#define     DMX_ChFxWhiteMask 0x08
+#define     DMX_ChFxWhiteShift 3
+#define DMX_ChFxAfter                           53      // 1 Bit, Bit 2
+#define     DMX_ChFxAfterMask 0x04
+#define     DMX_ChFxAfterShift 2
+#define DMX_ChFxColors                          54      // uint8_t
+#define DMX_ChFxColor1                          55      // 24 Bits, Bit 31-8
+#define     DMX_ChFxColor1Mask 0xFFFFFF00
+#define     DMX_ChFxColor1Shift 8
+#define DMX_ChFxWhite1                          58      // uint8_t
+#define DMX_ChFxColor2                          59      // 24 Bits, Bit 31-8
+#define     DMX_ChFxColor2Mask 0xFFFFFF00
+#define     DMX_ChFxColor2Shift 8
+#define DMX_ChFxWhite2                          62      // uint8_t
+#define DMX_ChFxColor3                          63      // 24 Bits, Bit 31-8
+#define     DMX_ChFxColor3Mask 0xFFFFFF00
+#define     DMX_ChFxColor3Shift 8
+#define DMX_ChFxWhite3                          66      // uint8_t
+#define DMX_ChFxColor4                          67      // 24 Bits, Bit 31-8
+#define     DMX_ChFxColor4Mask 0xFFFFFF00
+#define     DMX_ChFxColor4Shift 8
+#define DMX_ChFxWhite4                          70      // uint8_t
+#define DMX_ChFxColor5                          71      // 24 Bits, Bit 31-8
+#define     DMX_ChFxColor5Mask 0xFFFFFF00
+#define     DMX_ChFxColor5Shift 8
+#define DMX_ChFxWhite5                          74      // uint8_t
+#define DMX_ChFxColor6                          75      // 24 Bits, Bit 31-8
+#define     DMX_ChFxColor6Mask 0xFFFFFF00
+#define     DMX_ChFxColor6Shift 8
+#define DMX_ChFxWhite6                          78      // uint8_t
 
 // Beschreibung
 #define ParamDMX_ChName                              (knx.paramData(DMX_ParamCalcIndex(DMX_ChName)))
@@ -349,13 +397,61 @@
 #define ParamDMX_ChOnMode                            ((bool)(knx.paramByte(DMX_ParamCalcIndex(DMX_ChOnMode)) & DMX_ChOnModeMask))
 // Farbreihenfolge
 #define ParamDMX_ChOrder                             ((knx.paramByte(DMX_ParamCalcIndex(DMX_ChOrder)) & DMX_ChOrderMask) >> DMX_ChOrderShift)
+// Leuchtentyp
+#define ParamDMX_ChType                              ((knx.paramByte(DMX_ParamCalcIndex(DMX_ChType)) & DMX_ChTypeMask) >> DMX_ChTypeShift)
+// Farbobjekte
+#define ParamDMX_ChSplitWhite                        ((bool)(knx.paramByte(DMX_ParamCalcIndex(DMX_ChSplitWhite)) & DMX_ChSplitWhiteMask))
+// Dauer
+#define ParamDMX_ChFxDuration                        (knx.paramWord(DMX_ParamCalcIndex(DMX_ChFxDuration)))
+// Standzeit je Farbe
+#define ParamDMX_ChFxHold                            (knx.paramWord(DMX_ParamCalcIndex(DMX_ChFxHold)))
+// Minimalwert (0 bis 255)
+#define ParamDMX_ChFxMin                             (knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxMin)))
+// Maximalwert (0 bis 255)
+#define ParamDMX_ChFxMax                             (knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxMax)))
+// Versatz im Ablauf
+#define ParamDMX_ChFxPhase                           (knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxPhase)))
+// Effekt bei Start
+#define ParamDMX_ChFxType                            ((knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxType)) & DMX_ChFxTypeMask) >> DMX_ChFxTypeShift)
+// Zufällige Umkehrpunkte
+#define ParamDMX_ChFxRandom                          ((bool)(knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxRandom)) & DMX_ChFxRandomMask))
+// Weißkanal mitbewegen
+#define ParamDMX_ChFxWhite                           ((bool)(knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxWhite)) & DMX_ChFxWhiteMask))
+// Nach dem Stoppen
+#define ParamDMX_ChFxAfter                           ((bool)(knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxAfter)) & DMX_ChFxAfterMask))
+// Anzahl Farben
+#define ParamDMX_ChFxColors                          (knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxColors)))
+// Farbe 1
+#define ParamDMX_ChFxColor1                          ((knx.paramInt(DMX_ParamCalcIndex(DMX_ChFxColor1)) & DMX_ChFxColor1Mask) >> DMX_ChFxColor1Shift)
+// Farbe 1: Weißanteil (0 bis 255)
+#define ParamDMX_ChFxWhite1                          (knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxWhite1)))
+// Farbe 2
+#define ParamDMX_ChFxColor2                          ((knx.paramInt(DMX_ParamCalcIndex(DMX_ChFxColor2)) & DMX_ChFxColor2Mask) >> DMX_ChFxColor2Shift)
+// Farbe 2: Weißanteil (0 bis 255)
+#define ParamDMX_ChFxWhite2                          (knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxWhite2)))
+// Farbe 3
+#define ParamDMX_ChFxColor3                          ((knx.paramInt(DMX_ParamCalcIndex(DMX_ChFxColor3)) & DMX_ChFxColor3Mask) >> DMX_ChFxColor3Shift)
+// Farbe 3: Weißanteil (0 bis 255)
+#define ParamDMX_ChFxWhite3                          (knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxWhite3)))
+// Farbe 4
+#define ParamDMX_ChFxColor4                          ((knx.paramInt(DMX_ParamCalcIndex(DMX_ChFxColor4)) & DMX_ChFxColor4Mask) >> DMX_ChFxColor4Shift)
+// Farbe 4: Weißanteil (0 bis 255)
+#define ParamDMX_ChFxWhite4                          (knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxWhite4)))
+// Farbe 5
+#define ParamDMX_ChFxColor5                          ((knx.paramInt(DMX_ParamCalcIndex(DMX_ChFxColor5)) & DMX_ChFxColor5Mask) >> DMX_ChFxColor5Shift)
+// Farbe 5: Weißanteil (0 bis 255)
+#define ParamDMX_ChFxWhite5                          (knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxWhite5)))
+// Farbe 6
+#define ParamDMX_ChFxColor6                          ((knx.paramInt(DMX_ParamCalcIndex(DMX_ChFxColor6)) & DMX_ChFxColor6Mask) >> DMX_ChFxColor6Shift)
+// Farbe 6: Weißanteil (0 bis 255)
+#define ParamDMX_ChFxWhite6                          (knx.paramByte(DMX_ParamCalcIndex(DMX_ChFxWhite6)))
 
 // deprecated
 #define DMX_KoOffset 50
 
 // Communication objects per channel (multiple occurrence)
 #define DMX_KoBlockOffset 50
-#define DMX_KoBlockSize 7
+#define DMX_KoBlockSize 13
 
 #define DMX_KoCalcNumber(index) (index + DMX_KoBlockOffset + _channelIndex * DMX_KoBlockSize)
 #define DMX_KoCalcIndex(number) ((number >= DMX_KoCalcNumber(0) && number < DMX_KoCalcNumber(DMX_KoBlockSize)) ? (number - DMX_KoBlockOffset) % DMX_KoBlockSize : -1)
@@ -368,6 +464,12 @@
 #define DMX_KoChSwitchState 4
 #define DMX_KoChBrightnessState 5
 #define DMX_KoChColorState 6
+#define DMX_KoChWhite 7
+#define DMX_KoChWhiteState 8
+#define DMX_KoChFxStart 9
+#define DMX_KoChFxSelect 10
+#define DMX_KoChFxState 11
+#define DMX_KoChFxNumber 12
 
 // Schalten
 #define KoDMX_ChSwitch                            (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChSwitch)))
@@ -375,14 +477,26 @@
 #define KoDMX_ChDim                               (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChDim)))
 // Helligkeit
 #define KoDMX_ChBrightness                        (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChBrightness)))
-// Farbe RGB
+// Farbe
 #define KoDMX_ChColor                             (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChColor)))
 // Status Schalten
 #define KoDMX_ChSwitchState                       (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChSwitchState)))
 // Status Helligkeit
 #define KoDMX_ChBrightnessState                   (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChBrightnessState)))
-// Status Farbe RGB
+// Status Farbe
 #define KoDMX_ChColorState                        (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChColorState)))
+// Weiß
+#define KoDMX_ChWhite                             (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChWhite)))
+// Status Weiß
+#define KoDMX_ChWhiteState                        (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChWhiteState)))
+// Effekt Start/Stopp
+#define KoDMX_ChFxStart                           (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChFxStart)))
+// Effekt wählen
+#define KoDMX_ChFxSelect                          (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChFxSelect)))
+// Status Effekt aktiv
+#define KoDMX_ChFxState                           (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChFxState)))
+// Status Effektnummer
+#define KoDMX_ChFxNumber                          (knx.getGroupObject(DMX_KoCalcNumber(DMX_KoChFxNumber)))
 
 
 // enumeration types

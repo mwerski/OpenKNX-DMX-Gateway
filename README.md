@@ -31,4 +31,11 @@ sein unveränderter Ursprung unter dem Tag `initial-version`.
 - Solange Art-Net/sACN eintrifft, bestimmt es das gesamte Universum. Nach der eingestellten Zeit ohne Daten
   gelten in den Slots der KNX-Leuchten die KNX-Werte, alle anderen Slots halten den letzten Netzwerkwert.
 - „DMX-Ausgabe aus“ friert das aktuelle Bild ein. „Alles aus“ setzt alle Slots auf 0.
+- Je Leuchte ist der Typ in der ETS wählbar: Dimmer, RGB oder RGBW (Vorgabe). RGBW nutzt wahlweise ein Objekt
+  (DPT 251.600) oder RGB und Weiß getrennt. Zwei RGBW-Leuchten hintereinander belegen zum Beispiel die
+  Startadressen 1 und 5.
+- Je Leuchte laufen Effekte direkt im Gateway: 1 Farbspiel (Moving Colors), 2 Farbkreis, 3 Farbsequenz mit bis zu
+  sechs Farben, 4 Kerze, 5 Atmen. „Effekt Start/Stopp“ startet den in der ETS gewählten Effekt, „Effekt wählen“
+  (DPT 5.010) einen beliebigen, 0 stoppt. Helligkeit und Dimmen wirken weiter; Ausschalten oder eine neue Farbe
+  beenden den Effekt. Art-Net/sACN hat auch vor Effekten Vorrang.
 - Die Statusobjekte der Leuchten melden den KNX-Sollwert, nicht den Art-Net-Wert.

@@ -14,6 +14,16 @@ constexpr uint32_t TICK_MS = 20;
 constexpr uint32_t FALLBACK_AFTER_MS = 30000;
 constexpr uint32_t ETH_MISSING_RESTART_MS = 30000;
 constexpr int MAX_PACKETS_PER_LOOP = 4;
+
+// Schreibt Rohdaten in ein Statusobjekt. Nicht verwendete Objekte koennen kleiner sein.
+void writeRaw(GroupObject &ko, const uint8_t *data, size_t length, bool send) {
+  if (ko.valueSize() < length) return;
+  memcpy(ko.valueRef(), data, length);
+  if (send)
+    ko.objectWritten();
+  else
+    ko.commFlag(Ok);
+}
 }  // namespace
 
 // ---------------------------------------------------------------- DmxChannel
@@ -24,18 +34,39 @@ void DmxChannel::setup(bool configured) {
   _enabled = configured && ParamDMX_ChEnabled;
   if (!_enabled) return;
 
-  RgbLight::Config config;
+  Light::Config config;
+  config.type = (Light::Type)ParamDMX_ChType;
   config.start = ParamDMX_ChStart;
   config.order = ParamDMX_ChOrder;
   config.fadeMs = ParamDMX_ChFade;
   config.dimSeconds = ParamDMX_ChDimTime;
   config.onFull = ParamDMX_ChOnMode;
+  config.offAfterEffect = ParamDMX_ChFxAfter;
   light.configure(config);
+
+  Effect::Config effect;
+  effect.durationMs = ParamDMX_ChFxDuration * 1000UL;
+  effect.holdMs = ParamDMX_ChFxHold * 1000UL;
+  effect.min = ParamDMX_ChFxMin;
+  effect.max = ParamDMX_ChFxMax;
+  effect.randomBorders = ParamDMX_ChFxRandom;
+  effect.useWhite = ParamDMX_ChFxWhite;
+  effect.phase = ParamDMX_ChFxPhase;
+  effect.colorCount = ParamDMX_ChFxColors;
+  // Sechs Farben liegen im Speicher direkt hintereinander, je R, G, B, W
+  static_assert(DMX_ChFxWhite6 - DMX_ChFxColor1 + 1 == sizeof(effect.colors), "Farbtabelle passt nicht zur ETS-Applikation");
+  memcpy(effect.colors, knx.paramData(DMX_ParamCalcIndex(DMX_ChFxColor1)), sizeof(effect.colors));
+  light.configureEffect(effect, esp_random());
+
+  _splitWhite = ParamDMX_ChSplitWhite;
+  if (!light.addressValid()) logErrorP("Startadresse %u: Leuchte liegt nicht vollstaendig im Universum", config.start);
 
   // Statusobjekte sofort lesbar machen, ohne beim Start zu senden
   KoDMX_ChSwitchState.valueNoSend(false, DPT_Switch);
   KoDMX_ChBrightnessState.valueNoSend((uint8_t)0, DPT_Scaling);
-  KoDMX_ChColorState.valueNoSend((uint32_t)0, DPT_Colour_RGB);
+  sendColor(_sentColor, false);
+  KoDMX_ChFxState.valueNoSend(false, DPT_State);
+  KoDMX_ChFxNumber.valueNoSend((uint8_t)0, DPT_Value_1_Ucount);
 }
 
 void DmxChannel::processInputKo(GroupObject &ko) {
@@ -54,33 +85,78 @@ void DmxChannel::processInputKo(GroupObject &ko) {
       light.setBrightness(ko.valueRef()[0]);  // Rohwert 0..255 entspricht 0..100 %
       break;
     case DMX_KoChColor: {
-      const uint8_t *rgb = ko.valueRef();
-      light.setColor(rgb[0], rgb[1], rgb[2]);
+      const uint8_t *data = ko.valueRef();
+      uint8_t rgbw[4];
+      light.color(rgbw);
+      if (light.type() == Light::RGBW && !_splitWhite) {
+        // DPT 251.600: R, G, B, W, reserviert, Gueltigkeit (Bit 3 = R ... Bit 0 = W)
+        if (ko.valueSize() < 6) return;
+        for (int i = 0; i < 4; i++)
+          if (data[5] & (0x08 >> i)) rgbw[i] = data[i];
+      } else {
+        if (ko.valueSize() < 3) return;
+        memcpy(rgbw, data, 3);  // der Weissanteil bleibt
+      }
+      light.setColor(rgbw);
       break;
     }
+    case DMX_KoChWhite: {
+      uint8_t rgbw[4];
+      light.color(rgbw);
+      rgbw[3] = ko.valueRef()[0];
+      light.setColor(rgbw);
+      break;
+    }
+    case DMX_KoChFxStart:
+      startEffect(ko.value(DPT_Start) ? ParamDMX_ChFxType : Effect::NONE);
+      break;
+    case DMX_KoChFxSelect:
+      startEffect(ko.valueRef()[0]);
+      break;
   }
+}
+
+void DmxChannel::startEffect(uint8_t type) {
+  if (type == Effect::NONE)
+    light.stopEffect();
+  else if (!light.startEffect(type))
+    logErrorP("Effekt %u ist unbekannt oder fuer diesen Leuchtentyp nicht geeignet", type);
+}
+
+void DmxChannel::sendColor(const uint8_t rgbw[4], bool send) {
+  if (light.type() == Light::DIMMER) return;
+  if (light.type() == Light::RGBW && !_splitWhite) {
+    const uint8_t data[6] = {rgbw[0], rgbw[1], rgbw[2], rgbw[3], 0, 0x0F};
+    writeRaw(KoDMX_ChColorState, data, sizeof(data), send);
+    return;
+  }
+  if (!send || memcmp(rgbw, _sentColor, 3) != 0) writeRaw(KoDMX_ChColorState, rgbw, 3, send);
+  if (light.type() == Light::RGBW && (!send || rgbw[3] != _sentColor[3])) writeRaw(KoDMX_ChWhiteState, &rgbw[3], 1, send);
 }
 
 void DmxChannel::sendChangedState() {
   if (!_enabled || light.dimming()) return;
 
+  if (light.effect() != _sentEffect) {
+    const bool wasActive = _sentEffect != Effect::NONE;
+    _sentEffect = light.effect();
+    const bool active = _sentEffect != Effect::NONE;
+    if (active != wasActive) KoDMX_ChFxState.value(active, DPT_State);
+    KoDMX_ChFxNumber.value(_sentEffect, DPT_Value_1_Ucount);
+  }
   if (light.on() != _sentOn) {
     _sentOn = light.on();
     KoDMX_ChSwitchState.value(_sentOn, DPT_Switch);
   }
   if (light.brightness() != _sentBrightness) {
     _sentBrightness = light.brightness();
-    GroupObject &ko = KoDMX_ChBrightnessState;
-    ko.valueRef()[0] = _sentBrightness;
-    ko.objectWritten();
+    writeRaw(KoDMX_ChBrightnessState, &_sentBrightness, 1, true);
   }
-  uint8_t rgb[3];
-  light.color(rgb);
-  if (memcmp(rgb, _sentColor, sizeof(rgb)) != 0) {
-    memcpy(_sentColor, rgb, sizeof(rgb));
-    GroupObject &ko = KoDMX_ChColorState;
-    memcpy(ko.valueRef(), rgb, sizeof(rgb));
-    ko.objectWritten();
+  uint8_t rgbw[4];
+  light.color(rgbw);
+  if (memcmp(rgbw, _sentColor, sizeof(rgbw)) != 0) {
+    sendColor(rgbw, true);
+    memcpy(_sentColor, rgbw, sizeof(rgbw));
   }
 }
 
