@@ -4,8 +4,14 @@ Art-Net/sACN und KNX/IP nach DMX512 für das 2TE-Hutschienengehäuse (Hauptplati
 
 | Ordner | Inhalt |
 |---|---|
-| `firmware/`, `include/`, `lib/`, `platformio.ini` | Aktuelle Firmware: XIAO ESP32-S3 mit OpenKNX |
-| `SAMD21-DMX-Master.ino`, `libraries/` | Ursprünglicher Arduino-Sketch für XIAO SAMD21 (Tag `initial-version`) |
+| `src/`, `include/` | Firmware (XIAO ESP32-S3, OpenKNX) und ETS-Applikation |
+| `lib/` | Angepasste Bibliotheken; OpenKNX-Module holt `restore/restore.py` |
+| `test/` | Test der Leuchtenlogik am PC |
+| `scripts/` | Erstellen der `.knxprod` unter Windows |
+| `hardware/` | KiCad-Daten der Haupt- und Frontplatinen |
+
+Der ursprüngliche Arduino-Sketch für den XIAO SAMD21 liegt im Branch `samd21-arduino`,
+sein unveränderter Ursprung unter dem Tag `initial-version`.
 
 ## Bauen
 
@@ -14,9 +20,9 @@ Art-Net/sACN und KNX/IP nach DMX512 für das 2TE-Hutschienengehäuse (Hauptplati
 
 ## ETS
 
-- Quellen: `firmware/src/DmxGateway*.xml`. Nach Änderungen die Version in `DmxGateway.conf.xml` erhöhen und
+- Quellen: `src/DmxGateway*.xml`. Nach Änderungen die Version in `DmxGateway.conf.xml` erhöhen und
   den Header neu erzeugen:
-  `OpenKNXproducer create --Debug -h include/knxprod.h -o "$PWD/firmware/src/DmxGateway.knxprod" firmware/src/DmxGateway`
+  `OpenKNXproducer create --Debug -h include/knxprod.h -o "$PWD/src/DmxGateway.knxprod" src/DmxGateway`
 - Die `.knxprod` entsteht nur unter Windows mit installierter ETS: `scripts/knxprod-erstellen.ps1`.
 - Programmiermodus: RESTART auf der Frontplatine 2 s halten oder BOOT auf dem XIAO drücken.
 
@@ -26,8 +32,3 @@ Art-Net/sACN und KNX/IP nach DMX512 für das 2TE-Hutschienengehäuse (Hauptplati
   gelten in den Slots der KNX-Leuchten die KNX-Werte, alle anderen Slots halten den letzten Netzwerkwert.
 - „DMX-Ausgabe aus“ friert das aktuelle Bild ein. „Alles aus“ setzt alle Slots auf 0.
 - Die Statusobjekte der Leuchten melden den KNX-Sollwert, nicht den Art-Net-Wert.
-
-## Arduino-Sketch
-
-Sketchbook-Pfad der Arduino IDE auf diesen Ordner setzen, Board Seeeduino XIAO (Seeed SAMD 1.8.3),
-Option „SERCOM4: None“.

@@ -22,8 +22,8 @@ lib/OFM-*/
 include/versions.h
 include/buildtime.h
 include/webassets.h
-firmware/src/*.debug.xml
-firmware/src/*.baggages/
+src/*.debug.xml
+src/*.baggages/
 *.knxprod
 __pycache__/
 release/

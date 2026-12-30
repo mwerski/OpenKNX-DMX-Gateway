@@ -1,7 +1,7 @@
 #pragma once
 // Hardwaredefinition: Seeed XIAO ESP32-S3 auf DMX-Hauptplatine v0.2
 // Der W5500 wird ueber die ETH_PHY_*-Definitionen in platformio.ini eingebunden,
-// die Anwendungspins stehen in firmware/src/pins.h.
+// die Anwendungspins stehen in src/pins.h.
 #include "HardwareConfig.h"
 
 #define DEVICE_ID "DMXGW1"

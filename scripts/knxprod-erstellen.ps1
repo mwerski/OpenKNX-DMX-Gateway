@@ -11,13 +11,13 @@ if (-not $producer) { $producer = Join-Path $HOME "bin\OpenKNXproducer.exe" }
 if (-not (Test-Path -PathType Leaf $producer)) { throw "OpenKNXproducer nicht gefunden: $producer" }
 if (-not (Test-Path "lib\OGM-Common")) { throw "Bibliotheken fehlen, zuerst ausfuehren: python restore\restore.py" }
 
-$conf = Get-Content -Raw "firmware\src\DmxGateway.conf.xml"
+$conf = Get-Content -Raw "src\DmxGateway.conf.xml"
 if ($conf -notmatch 'name="%DMX_ApplicationVersion%" value="([^"]+)"') { throw "ApplicationVersion nicht gefunden" }
 $ziel = Join-Path $wurzel "release\DmxGateway-$($Matches[1]).knxprod"
 
 New-Item -ItemType Directory -Force -Path "release" | Out-Null
 if (Test-Path $ziel) { Remove-Item $ziel }
-& $producer create --Debug -h "include\knxprod.h" -o $ziel "firmware\src\DmxGateway"
+& $producer create --Debug -h "include\knxprod.h" -o $ziel "src\DmxGateway"
 if ($LASTEXITCODE -ne 0) { throw "OpenKNXproducer meldet Fehler" }
 if (-not (Test-Path $ziel)) { throw "Keine .knxprod erzeugt - ist eine ETS installiert?" }
 Write-Host "Fertig: $ziel" -ForegroundColor Green
