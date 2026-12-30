@@ -9,3 +9,8 @@ fp-info-cache
 
 # Claude Code: lokale Einstellungen
 .claude/settings.local.json
+
+# PlatformIO
+.pio/
+.vscode/*
+!.vscode/extensions.json
