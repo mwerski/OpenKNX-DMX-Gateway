@@ -72,20 +72,20 @@ class LXDMXEthernet {
 /*!
 * @brief UDP port used by protocol
 */
-   virtual uint16_t dmxPort      ( void );
+   virtual uint16_t dmxPort      ( void ) = 0;
 
 /*!
 * @brief universe for sending and receiving dmx
 * @discussion First universe is zero for Art-Net and one for sACN E1.31.
 * @return universe 0/1-255
 */
-   virtual uint8_t universe      ( void );
+   virtual uint8_t universe      ( void ) = 0;
 /*!
 * @brief set universe for sending and receiving
 * @discussion First universe is zero for Art-Net and one for sACN E1.31.
 * @param u universe 0/1-255
 */
-   virtual void    setUniverse   ( uint8_t u );
+   virtual void    setUniverse   ( uint8_t u ) = 0;
 /*!
  * @brief enables double buffering of received DMX data, merging from two sources
  * @discussion enableHTP allocates three 512 byte data buffers A, B, and Merged.
@@ -96,50 +96,50 @@ class LXDMXEthernet {
                          enableHTP() is not available on an ATmega168, ATmega328, or
                          ATmega328P due to RAM size.
  */
-   virtual void    enableHTP     ( void );
+   virtual void    enableHTP     ( void ) = 0;
  
  /*!
  * @brief number of slots (aka addresses or channels)
  * @discussion Should be minimum of ~24 depending on actual output speed.  Max of 512.
  * @return number of slots/addresses/channels
  */  
-   virtual int  numberOfSlots    ( void );
+   virtual int  numberOfSlots    ( void ) = 0;
  /*!
  * @brief set number of slots (aka addresses or channels)
  * @discussion Should be minimum of ~24 depending on actual output speed.  Max of 512.
  * @param slots 1 to 512
  */  
-   virtual void setNumberOfSlots ( int n );
+   virtual void setNumberOfSlots ( int n ) = 0;
  /*!
  * @brief get level data from slot/address/channel
  * @param slot 1 to 512
  * @return level for slot (0-255)
  */  
-   virtual uint8_t  getSlot      ( int slot );
+   virtual uint8_t  getSlot      ( int slot ) = 0;
  /*!
  * @brief get level data from slot/address/channel when merge/double buffering is enabled
  * @discussion You must call enableHTP() once after the constructor before using getHTPSlot()
  * @param slot 1 to 512
  * @return level for slot (0-255)
  */  
-   virtual uint8_t  getHTPSlot   ( int slot );
+   virtual uint8_t  getHTPSlot   ( int slot ) = 0;
  /*!
  * @brief set level data (0-255) for slot/address/channel
  * @param slot 1 to 512
  * @param level 0 to 255
  */  
-   virtual void     setSlot      ( int slot, uint8_t value );
+   virtual void     setSlot      ( int slot, uint8_t value ) = 0;
  /*!
  * @brief direct pointer to dmx buffer uint8_t[]
  * @return uint8_t* to dmx data buffer
  */  
-   virtual uint8_t* dmxData      ( void );
+   virtual uint8_t* dmxData      ( void ) = 0;
 
  /*!
  * @brief read UDP packet
  * @return 1 if packet contains dmx
  */   
-   virtual uint8_t readDMXPacket ( UDP* eUDP );
+   virtual uint8_t readDMXPacket ( UDP* eUDP ) = 0;
    
  /*!
  * @brief read contents of packet from _packet_buffer
@@ -148,12 +148,12 @@ class LXDMXEthernet {
  * @param packetSize size of received packet
  * @return 1 if packet contains dmx
  */      
-   virtual uint8_t readDMXPacketContents (UDP* eUDP, int packetSize );
+   virtual uint8_t readDMXPacketContents (UDP* eUDP, int packetSize ) = 0;
    
 /*!
  * @brief send the contents of the _packet_buffer to the address to_ip
  */
-   virtual void    sendDMX       ( UDP* eUDP, IPAddress to_ip );
+   virtual void    sendDMX       ( UDP* eUDP, IPAddress to_ip ) = 0;
 };
 
 #endif // ifndef LXDMXETHERNET_H

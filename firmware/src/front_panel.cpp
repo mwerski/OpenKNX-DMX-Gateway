@@ -13,6 +13,8 @@ constexpr uint32_t PULSE_MS = 20;
 constexpr uint32_t MESSAGE_MS = 2500;
 constexpr uint32_t HEARTBEAT_MS = 1000;
 constexpr uint32_t DISPLAY_OFF_MS = 30000;
+constexpr uint32_t LONG_PRESS_MS = 2000;
+constexpr uint32_t PROG_BLINK_MS = 250;
 
 U8X8_SSD1306_64X32_1F_HW_I2C oled(U8X8_PIN_NONE);
 
@@ -32,6 +34,14 @@ uint32_t lastActivity = 0;
 uint32_t lastHeartbeat = 0;
 uint8_t heartbeatPos = 0;
 char idleText[2][9] = {"", ""};
+char protocolSymbol = 'A';
+
+bool resetHeld = false;
+uint32_t resetSince = 0;
+
+bool dmxActiveLed = false;
+bool progMode = false;
+uint32_t lastProgBlink = 0;
 
 bool devicePresent(uint8_t address) {
   Wire.beginTransmission(address);
@@ -39,12 +49,14 @@ bool devicePresent(uint8_t address) {
 }
 
 void writePort(uint8_t value) {
-  if (value == port) return;
+  if (!panelPresent || value == port) return;
   port = value;
   Wire.beginTransmission(ADDR_PCF8574);
   Wire.write(port);
   Wire.endTransmission();
 }
+
+void writeLed(uint8_t led, bool on) { writePort(on ? port & ~(1 << led) : port | (1 << led)); }
 
 void drawLines(const char *line1, const char *line2) {
   char buf[9];
@@ -63,7 +75,8 @@ void wakeDisplay() {
 
 namespace FrontPanel {
 
-void begin() {
+void begin(char symbol) {
+  protocolSymbol = symbol;
   Wire.begin(PIN_SDA, PIN_SCL);
   panelPresent = devicePresent(ADDR_PCF8574);
   oledPresent = panelPresent && devicePresent(ADDR_OLED);
@@ -82,8 +95,21 @@ void begin() {
 }
 
 void setLed(Led led, bool on) {
-  if (!panelPresent) return;
-  writePort(on ? port & ~(1 << led) : port | (1 << led));
+  if (led == LED_DMX_ACTIVE) {
+    dmxActiveLed = on;
+    if (progMode) return;  // blinkt gerade
+  }
+  writeLed(led, on);
+}
+
+void setProgMode(bool on) {
+  progMode = on;
+  if (on) {
+    showMessage("KNX", "PROG on");
+  } else {
+    writeLed(LED_DMX_ACTIVE, dmxActiveLed);
+    showMessage("KNX", "PROG off");
+  }
 }
 
 void pulseLed(Led led) {
@@ -102,6 +128,18 @@ Key pollKey() {
   const uint8_t pressed = lastKeys & ~keys;
   lastKeys = keys;
 
+  // RESTART: Entscheidung erst beim Loslassen oder nach 2 s
+  if (resetHeld) {
+    if (keys & (1 << KEY_RESET)) {
+      resetHeld = false;
+      return KEY_RESET;
+    }
+    if (millis() - resetSince >= LONG_PRESS_MS) {
+      resetHeld = false;
+      return KEY_PROG;
+    }
+  }
+
   for (Key key : {KEY_RESET, KEY_DMX_TOGGLE, KEY_LIGHTS_OFF}) {
     if (!(pressed & (1 << key))) continue;
     if (oledPresent && !displayOn) {
@@ -109,6 +147,11 @@ Key pollKey() {
       return KEY_NONE;
     }
     lastActivity = millis();
+    if (key == KEY_RESET) {
+      resetHeld = true;
+      resetSince = millis();
+      return KEY_NONE;
+    }
     return key;
   }
   return KEY_NONE;
@@ -138,6 +181,11 @@ void update() {
     }
   }
 
+  if (progMode && now - lastProgBlink >= PROG_BLINK_MS) {
+    lastProgBlink = now;
+    writeLed(LED_DMX_ACTIVE, port & (1 << LED_DMX_ACTIVE));
+  }
+
   if (!oledPresent || !displayOn) return;
 
   if (messageActive) {
@@ -152,7 +200,7 @@ void update() {
   }
   if (now - lastHeartbeat >= HEARTBEAT_MS) {
     lastHeartbeat = now;
-    static const char symbols[] = {'/', '-', '\\', '|', USE_SACN ? 'S' : 'A'};
+    const char symbols[] = {'/', '-', '\\', '|', protocolSymbol};
     oled.drawGlyph(7, 2, symbols[heartbeatPos]);
     heartbeatPos = (heartbeatPos + 1) % sizeof(symbols);
   }

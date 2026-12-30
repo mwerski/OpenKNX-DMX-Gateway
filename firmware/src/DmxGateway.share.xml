@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <!-- Modul DMX, gemeinsamer Teil.
+       Parameter (4 Byte): 0 Protocol (uint8)  1 Universe (uint8)  2 NetTimeout (uint16, s) -->
+  <ManufacturerData>
+    <Manufacturer>
+      <ApplicationPrograms>
+        <ApplicationProgram>
+          <Static>
+            <ParameterTypes>
+              <ParameterType Id="%AID%_PT-DmxProtocol" Name="DmxProtocol">
+                <TypeRestriction Base="Value" SizeInBit="8">
+                  <Enumeration Text="Art-Net" Value="0" Id="%ENID%" />
+                  <Enumeration Text="sACN (E1.31)" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxUniverse" Name="DmxUniverse">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxTimeout" Name="DmxTimeout">
+                <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="1" maxInclusive="3600" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxStart" Name="DmxStart">
+                <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="1" maxInclusive="510" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxFade" Name="DmxFade">
+                <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="0" maxInclusive="60000" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxDimTime" Name="DmxDimTime">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="60" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxOnMode" Name="DmxOnMode">
+                <TypeRestriction Base="Value" SizeInBit="1">
+                  <Enumeration Text="Letzte Helligkeit" Value="0" Id="%ENID%" />
+                  <Enumeration Text="100 %" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DmxOrder" Name="DmxOrder">
+                <TypeRestriction Base="Value" SizeInBit="3">
+                  <Enumeration Text="RGB" Value="0" Id="%ENID%" />
+                  <Enumeration Text="RBG" Value="1" Id="%ENID%" />
+                  <Enumeration Text="GRB" Value="2" Id="%ENID%" />
+                  <Enumeration Text="GBR" Value="3" Id="%ENID%" />
+                  <Enumeration Text="BRG" Value="4" Id="%ENID%" />
+                  <Enumeration Text="BGR" Value="5" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Union SizeInBit="32">
+                <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
+                <Parameter Id="%AID%_UP-%TT%00001" Name="Protocol" ParameterType="%AID%_PT-DmxProtocol" Offset="0" BitOffset="0" Text="Netzwerkprotokoll" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%00002" Name="Universe" ParameterType="%AID%_PT-DmxUniverse" Offset="1" BitOffset="0" Text="Universum" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%00003" Name="NetTimeout" ParameterType="%AID%_PT-DmxTimeout" Offset="2" BitOffset="0" Text="Rückfall auf KNX nach" Value="10" SuffixText=" s" />
+              </Union>
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_UP-%TT%00001_R-%TT%0000101" RefId="%AID%_UP-%TT%00001" />
+              <ParameterRef Id="%AID%_UP-%TT%00002_R-%TT%0000201" RefId="%AID%_UP-%TT%00002" />
+              <ParameterRef Id="%AID%_UP-%TT%00003_R-%TT%0000301" RefId="%AID%_UP-%TT%00003" />
+            </ParameterRefs>
+            <ComObjectTable>
+              <ComObject Id="%AID%_O-%TT%00001" Name="Active" Text="DMX-Ausgabe" Number="1" FunctionText="Eingang, Ein/Aus" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="%AID%_O-%TT%00002" Name="ActiveState" Text="DMX-Ausgabe" Number="2" FunctionText="Status" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="%AID%_O-%TT%00003" Name="AllOff" Text="Alles aus" Number="3" FunctionText="Eingang, Trigger" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-17" />
+              <ComObject Id="%AID%_O-%TT%00004" Name="LightsState" Text="Licht an" Number="4" FunctionText="Status" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="%AID%_O-%TT%00005" Name="NetState" Text="Netzwerksteuerung aktiv" Number="5" FunctionText="Status" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-11" />
+              <ComObject Id="%AID%_O-%TT%00006" Name="Fault" Text="Störung" Number="6" FunctionText="Status" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="%AID%_O-%TT%00001_R-%TT%0000101" RefId="%AID%_O-%TT%00001" />
+              <ComObjectRef Id="%AID%_O-%TT%00002_R-%TT%0000201" RefId="%AID%_O-%TT%00002" />
+              <ComObjectRef Id="%AID%_O-%TT%00003_R-%TT%0000301" RefId="%AID%_O-%TT%00003" />
+              <ComObjectRef Id="%AID%_O-%TT%00004_R-%TT%0000401" RefId="%AID%_O-%TT%00004" />
+              <ComObjectRef Id="%AID%_O-%TT%00005_R-%TT%0000501" RefId="%AID%_O-%TT%00005" />
+              <ComObjectRef Id="%AID%_O-%TT%00006_R-%TT%0000601" RefId="%AID%_O-%TT%00006" />
+            </ComObjectRefs>
+          </Static>
+          <Dynamic>
+            <Channel Id="%AID%_CH-%PREFIX%" Number="%PREFIX%" Name="Main" Text="DMX" Icon="lightbulb-outline">
+              <ParameterBlock Id="%AID%_PB-nnn" Name="General" Text="Allgemein" Icon="cog-outline" ShowInComObjectTree="true">
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Steuerung über das Netzwerk" UIHint="Headline" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00001_R-%TT%0000101" IndentLevel="1" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00002_R-%TT%0000201" IndentLevel="1" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Art-Net zählt Universen ab 0 (Subnetz × 16 + Universum), sACN ab 1." UIHint="Information" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00003_R-%TT%0000301" IndentLevel="1" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Solange Daten über das Netzwerk eintreffen, bestimmen diese die DMX-Ausgabe. KNX-Befehle werden gespeichert und gelten, sobald die Daten für die eingestellte Zeit ausbleiben." UIHint="Information" />
+                <ComObjectRefRef RefId="%AID%_O-%TT%00001_R-%TT%0000101" />
+                <ComObjectRefRef RefId="%AID%_O-%TT%00002_R-%TT%0000201" />
+                <ComObjectRefRef RefId="%AID%_O-%TT%00003_R-%TT%0000301" />
+                <ComObjectRefRef RefId="%AID%_O-%TT%00004_R-%TT%0000401" />
+                <ComObjectRefRef RefId="%AID%_O-%TT%00005_R-%TT%0000501" />
+                <ComObjectRefRef RefId="%AID%_O-%TT%00006_R-%TT%0000601" />
+              </ParameterBlock>
+              <ParameterBlock Id="%AID%_PB-nnn" Name="ChannelSelect" Text="Kanalauswahl" Icon="format-list-bulleted-type">
+                <op:include href="DmxGateway.templ.xml" xpath="//ApplicationProgram/Dynamic/ChannelIndependentBlock/ParameterBlock[@Name='Settings']/*" type="template" prefix="DMX" IsInner="true" />
+              </ParameterBlock>
+              <op:include href="DmxGateway.templ.xml" xpath="//ApplicationProgram/Dynamic/ChannelIndependentBlock/ParameterBlock[@Name='Channel']/*" type="template" prefix="DMX" IsInner="true" />
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

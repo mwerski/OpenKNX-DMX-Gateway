@@ -14,3 +14,16 @@ fp-info-cache
 .pio/
 .vscode/*
 !.vscode/extensions.json
+
+# OpenKNX: per restore/restore.py geholte Bibliotheken und generierte Dateien
+lib/knx/
+lib/OGM-*/
+lib/OFM-*/
+include/versions.h
+include/buildtime.h
+include/webassets.h
+firmware/src/*.debug.xml
+firmware/src/*.baggages/
+*.knxprod
+__pycache__/
+release/

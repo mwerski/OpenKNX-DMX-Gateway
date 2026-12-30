@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <!-- Modul DMX, Teil je Leuchte (RGB, drei DMX-Slots).
+       Parameter (46 Byte): 0 Name (40)  40 Start (uint16)  42 Fade (uint16, ms)  44 DimTime (uint8, s)
+       45 Bit 7 Enabled, Bit 6 OnMode, Bits 5-3 Order -->
+  <ManufacturerData>
+    <Manufacturer>
+      <ApplicationPrograms>
+        <ApplicationProgram>
+          <Static>
+            <Parameters>
+              <Union SizeInBit="368">
+                <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%001" Name="Ch%C%Name" ParameterType="%AID%_PT-Text40Byte" Offset="0" BitOffset="0" Text="Beschreibung" Value="" />
+                <Parameter Id="%AID%_UP-%TT%%CC%002" Name="Ch%C%Start" ParameterType="%AID%_PT-DmxStart" Offset="40" BitOffset="0" Text="DMX-Startadresse" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%%CC%003" Name="Ch%C%Fade" ParameterType="%AID%_PT-DmxFade" Offset="42" BitOffset="0" Text="Überblendzeit" Value="500" SuffixText=" ms" />
+                <Parameter Id="%AID%_UP-%TT%%CC%004" Name="Ch%C%DimTime" ParameterType="%AID%_PT-DmxDimTime" Offset="44" BitOffset="0" Text="Dimmzeit 0 bis 100 %" Value="4" SuffixText=" s" />
+                <Parameter Id="%AID%_UP-%TT%%CC%005" Name="Ch%C%Enabled" ParameterType="%AID%_PT-OnOffYesNo" Offset="45" BitOffset="0" Text="Kanal verwenden" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%006" Name="Ch%C%OnMode" ParameterType="%AID%_PT-DmxOnMode" Offset="45" BitOffset="1" Text="Helligkeit beim Einschalten" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%007" Name="Ch%C%Order" ParameterType="%AID%_PT-DmxOrder" Offset="45" BitOffset="2" Text="Farbreihenfolge" Value="0" />
+              </Union>
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_UP-%TT%%CC%001" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%002_R-%TT%%CC%00201" RefId="%AID%_UP-%TT%%CC%002" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301" RefId="%AID%_UP-%TT%%CC%003" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%004_R-%TT%%CC%00401" RefId="%AID%_UP-%TT%%CC%004" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%005_R-%TT%%CC%00501" RefId="%AID%_UP-%TT%%CC%005" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%006_R-%TT%%CC%00601" RefId="%AID%_UP-%TT%%CC%006" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%007_R-%TT%%CC%00701" RefId="%AID%_UP-%TT%%CC%007" />
+            </ParameterRefs>
+            <ComObjectTable>
+              <ComObject Id="%AID%_O-%TT%%CC%001" Name="Ch%C%Switch" Text="Schalten" Number="%K0%" FunctionText="Leuchte %C%: Schalten" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="%AID%_O-%TT%%CC%002" Name="Ch%C%Dim" Text="Dimmen" Number="%K1%" FunctionText="Leuchte %C%: Dimmen" ObjectSize="4 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-3-7" />
+              <ComObject Id="%AID%_O-%TT%%CC%003" Name="Ch%C%Brightness" Text="Helligkeit" Number="%K2%" FunctionText="Leuchte %C%: Helligkeit" ObjectSize="1 Byte" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-5-1" />
+              <ComObject Id="%AID%_O-%TT%%CC%004" Name="Ch%C%Color" Text="Farbe RGB" Number="%K3%" FunctionText="Leuchte %C%: Farbe RGB" ObjectSize="3 Bytes" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-232-600" />
+              <ComObject Id="%AID%_O-%TT%%CC%005" Name="Ch%C%SwitchState" Text="Status Schalten" Number="%K4%" FunctionText="Leuchte %C%: Status Schalten" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="%AID%_O-%TT%%CC%006" Name="Ch%C%BrightnessState" Text="Status Helligkeit" Number="%K5%" FunctionText="Leuchte %C%: Status Helligkeit" ObjectSize="1 Byte" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-5-1" />
+              <ComObject Id="%AID%_O-%TT%%CC%007" Name="Ch%C%ColorState" Text="Status Farbe RGB" Number="%K6%" FunctionText="Leuchte %C%: Status Farbe RGB" ObjectSize="3 Bytes" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-232-600" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="%AID%_O-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_O-%TT%%CC%001" Text="{{0:Leuchte %C%}}: Schalten" TextParameterRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%002_R-%TT%%CC%00201" RefId="%AID%_O-%TT%%CC%002" Text="{{0:Leuchte %C%}}: Dimmen" TextParameterRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%003_R-%TT%%CC%00301" RefId="%AID%_O-%TT%%CC%003" Text="{{0:Leuchte %C%}}: Helligkeit" TextParameterRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%004_R-%TT%%CC%00401" RefId="%AID%_O-%TT%%CC%004" Text="{{0:Leuchte %C%}}: Farbe RGB" TextParameterRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%005_R-%TT%%CC%00501" RefId="%AID%_O-%TT%%CC%005" Text="{{0:Leuchte %C%}}: Status Schalten" TextParameterRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%006_R-%TT%%CC%00601" RefId="%AID%_O-%TT%%CC%006" Text="{{0:Leuchte %C%}}: Status Helligkeit" TextParameterRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%007_R-%TT%%CC%00701" RefId="%AID%_O-%TT%%CC%007" Text="{{0:Leuchte %C%}}: Status Farbe RGB" TextParameterRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" />
+            </ComObjectRefs>
+          </Static>
+          <Dynamic>
+            <ChannelIndependentBlock>
+              <ParameterBlock Id="%AID%_PB-%TT%%CC%CS" Name="Settings">
+                <ParameterBlock Id="%AID%_PB-%TT%%CC%CSRow" Inline="true" Layout="Grid">
+                  <Rows>
+                    <Row Id="%AID%_PB-%TT%%CC%CSRow_R-1" />
+                  </Rows>
+                  <Columns>
+                    <Column Id="%AID%_PB-%TT%%CC%CSRow_C-1" Width="15%" />
+                    <Column Id="%AID%_PB-%TT%%CC%CSRow_C-2" Width="25%" />
+                    <Column Id="%AID%_PB-%TT%%CC%CSRow_C-3" Width="60%" />
+                  </Columns>
+                  <ParameterSeparator Id="%AID%_PS-%TT%%CC%CSRow" Cell="1,1" Text="Leuchte %C%" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%%CC%005_R-%TT%%CC%00501" Cell="1,2" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" Cell="1,3" />
+                </ParameterBlock>
+              </ParameterBlock>
+              <ParameterBlock Id="%AID%_PB-%TT%%CC%CD" Name="Channel">
+                <choose ParamRefId="%AID%_UP-%TT%%CC%005_R-%TT%%CC%00501">
+                  <when test="1">
+                    <ParameterBlock Id="%AID%_PB-%TT%%CC%CH" Name="Ch%C%" Text="Leuchte %C%: {{0:...}}" TextParameterRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" Icon="lightbulb-outline" ShowInComObjectTree="true">
+                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%H1" Text="Leuchte" UIHint="Headline" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%%CC%002_R-%TT%%CC%00201" IndentLevel="1" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%%CC%007_R-%TT%%CC%00701" IndentLevel="1" />
+                      <ParameterSeparator Id="%AID%_PS-%TT%%CC%H2" Text="Verhalten" UIHint="Headline" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%%CC%006_R-%TT%%CC%00601" IndentLevel="1" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301" IndentLevel="1" />
+                      <ParameterRefRef RefId="%AID%_UP-%TT%%CC%004_R-%TT%%CC%00401" IndentLevel="1" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%%CC%001_R-%TT%%CC%00101" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%%CC%002_R-%TT%%CC%00201" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%%CC%003_R-%TT%%CC%00301" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%%CC%004_R-%TT%%CC%00401" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%%CC%005_R-%TT%%CC%00501" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%%CC%006_R-%TT%%CC%00601" />
+                      <ComObjectRefRef RefId="%AID%_O-%TT%%CC%007_R-%TT%%CC%00701" />
+                    </ParameterBlock>
+                  </when>
+                </choose>
+              </ParameterBlock>
+            </ChannelIndependentBlock>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>
