@@ -4,13 +4,13 @@
   <op:config href="DmxGateway.conf.xml" />
 
   <!-- OpenKnxId 0xFE: privater Gebrauch. Vergeben: 1 Zapfanlage, 2 Wetterstation, 3 Luefter, 4/5 Poolsensor, 6 DMX -->
-  <op:ETS ProductName="DMX Gateway"
+  <op:ETS ProductName="p3 DMX Gateway"
     OpenKnxId="0xFE"
     ApplicationNumber="0x06"
     ApplicationVersion="%DMX_ApplicationVersion%"
     ReplacesVersions="%DMX_ReplacesVersions%"
     ApplicationRevision="0"
-    ApplicationName="DMX-Gateway-IP"
+    ApplicationName="p3-DMX-Gateway-IP"
     OrderNumber="OpenKnxDmxGateway"
     IsRailMounted="true"
     BaggagesRootDir="FE/06"

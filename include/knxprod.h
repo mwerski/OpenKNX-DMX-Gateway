@@ -13,7 +13,7 @@
 #define ETS_ModuleId_NET 2
 #define ETS_ModuleId_UCT 3
 #define ETS_ModuleId_DMX 4
-#define MAIN_FirmwareName "DMX Gateway"
+#define MAIN_FirmwareName "p3 DMX Gateway"
 #define MAIN_OpenKnxId 0xFE
 #define MAIN_ApplicationNumber 6
 #define MAIN_ApplicationVersion 2

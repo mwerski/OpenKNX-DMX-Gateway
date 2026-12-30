@@ -1,4 +1,4 @@
-# DMX-Gateway
+# p3 DMX Gateway
 
 Art-Net/sACN und KNX/IP nach DMX512 für das 2TE-Hutschienengehäuse (Hauptplatine v0.2, `hardware/`).
 

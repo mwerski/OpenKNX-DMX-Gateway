@@ -5,7 +5,7 @@
 #include "HardwareConfig.h"
 
 #define DEVICE_ID "DMXGW1"
-#define DEVICE_NAME "DMX Gateway"
+#define DEVICE_NAME "p3 DMX Gateway"
 
 #ifndef KNX_IP_LAN
     #define KNX_IP_LAN
