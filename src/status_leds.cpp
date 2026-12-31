@@ -1,6 +1,6 @@
 #include "status_leds.h"
 
-#ifdef STATUS_LEDS
+#ifdef FRONT_PANEL_V03
 
 #include <Arduino.h>
 

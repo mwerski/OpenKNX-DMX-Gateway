@@ -2,7 +2,7 @@
 #include <cstdint>
 
 // Zwei WS2812 auf der Frontplatine (Datenleitung ueber J3 Pin 5). Nur mit dem Build-Flag
-// STATUS_LEDS aktiv: Auf den bisherigen Frontplatinen haengt dort der INT-Ausgang des PCF8574,
+// FRONT_PANEL_V03 aktiv: Auf den bisherigen Frontplatinen haengt dort der INT-Ausgang des PCF8574,
 // gegen den der ESP32 sonst treiben wuerde. Nur aus loop() aufrufen.
 namespace StatusLeds {
 constexpr int COUNT = 2;

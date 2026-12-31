@@ -327,6 +327,11 @@ void DmxModule::updateLights() {
     if (!channel.enabled()) continue;
     channel.light.tick(elapsed);
     channel.sendChangedState();
+    // Ein Einschaltbefehl ueber KNX hebt die Dunkelschaltung auf, aber nur fuer diese Leuchte
+    if (_blackout && !_netActive && channel.light.on()) {
+      _blackout = false;
+      memset(_netSlots, 0, sizeof(_netSlots));
+    }
   }
   updateOutput();
   updateStatusLeds();
@@ -341,7 +346,7 @@ void DmxModule::updateLights() {
 void DmxModule::updateStatusLeds() {
   for (int i = 0; i < StatusLeds::COUNT && i < DMX_ChannelCount; i++) {
     uint8_t rgb[3] = {0, 0, 0};
-    if (_channels[i].enabled()) _channels[i].light.preview(_outSlots, rgb);
+    if (_channels[i].enabled()) _channels[i].light.preview(_shownSlots, rgb);
     StatusLeds::set(i, rgb);
   }
   StatusLeds::update();
@@ -349,22 +354,24 @@ void DmxModule::updateStatusLeds() {
 
 // Bei abgeschalteter DMX-Ausgabe bleibt das zuletzt gesendete Bild stehen.
 void DmxModule::updateOutput(bool force) {
-  if (!_active && !force) return;
+  if (_active || force) {
+    memcpy(_outSlots, _netSlots, sizeof(_outSlots));
+    if (!_netActive)
+      for (const DmxChannel &channel : _channels)
+        if (channel.enabled()) channel.light.write(_outSlots);
+  }
 
-  uint8_t slots[DmxOutput::SLOTS];
-  memcpy(slots, _netSlots, sizeof(slots));
-  if (!_netActive)
-    for (const DmxChannel &channel : _channels)
-      if (channel.enabled()) channel.light.write(slots);
-
-  if (!force && memcmp(slots, _outSlots, sizeof(slots)) == 0) return;
-  memcpy(_outSlots, slots, sizeof(slots));
-  DmxOutput::setSlots(slots, sizeof(slots));
+  static const uint8_t DARK[DmxOutput::SLOTS] = {0};
+  const uint8_t *slots = _blackout ? DARK : _outSlots;
+  if (force || memcmp(slots, _shownSlots, sizeof(_shownSlots)) != 0) {
+    memcpy(_shownSlots, slots, sizeof(_shownSlots));
+    DmxOutput::setSlots(_shownSlots, sizeof(_shownSlots));
+  }
 
   bool lightsOn = false;
-  for (uint8_t value : slots) lightsOn |= value != 0;
+  for (uint8_t value : _shownSlots) lightsOn |= value != 0;
   // Effekte wie Atmen oder Gewitter werden kurz dunkel, die Leuchte gilt trotzdem als an
-  if (!_netActive)
+  if (_active && !_netActive && !_blackout)
     for (const DmxChannel &channel : _channels)
       lightsOn |= channel.enabled() && channel.light.on() && channel.light.addressValid();
   if (lightsOn != _lightsOn) {
@@ -392,6 +399,65 @@ void DmxModule::allOff() {
   FrontPanel::showMessage("Lights", "OFF");
 }
 
+// Aus und wieder an. Aus gilt bis zum naechsten Druck auch fuer Art-Net/sACN.
+void DmxModule::toggleLights() {
+  if (_blackout) {
+    _blackout = false;
+    for (int i = 0; i < DMX_ChannelCount; i++) {
+      if (!_channels[i].enabled() || _savedBrightness[i] == 0) continue;
+      _channels[i].light.setBrightness(_savedBrightness[i]);
+      if (_savedEffect[i] != Effect::NONE) _channels[i].light.startEffect(_savedEffect[i]);
+    }
+  } else if (_lightsOn) {
+    _blackout = true;
+    for (int i = 0; i < DMX_ChannelCount; i++) {
+      Light &light = _channels[i].light;
+      _savedBrightness[i] = _channels[i].enabled() ? light.brightness() : 0;
+      _savedEffect[i] = light.effect();
+      if (_channels[i].enabled()) light.offNow();
+    }
+  } else if (_active && !_netActive) {
+    for (DmxChannel &channel : _channels)
+      if (channel.enabled()) channel.light.switchTo(true);
+  } else {
+    // Das Pult sendet selbst nur Nullen oder die Ausgabe ist eingefroren
+    FrontPanel::showMessage(_active ? "Network" : "DMX", _active ? "is dark" : "INACTIVE");
+    return;
+  }
+  logInfoP(_blackout ? "Licht aus" : "Licht an");
+  updateOutput();
+  FrontPanel::showMessage("Lights", _blackout ? "OFF" : "ON");
+}
+
+// Seiten: IP-Adresse (Daueranzeige), Protokoll und Universum, Ausgabe und Quelle, KNX-Adresse.
+// Die zweite Zeile hat nur sieben Zeichen, rechts daneben steht das Lebenszeichen.
+void DmxModule::nextPage() {
+  _page = FrontPanel::pageActive() ? (_page + 1) % 4 : 1;
+  char line1[9] = "KNX addr", line2[9];
+  switch (_page) {
+    case 1:
+      snprintf(line2, sizeof(line2), "Uni %u", _universe);
+      FrontPanel::setPage(_sacn ? "sACN" : "Art-Net", line2);
+      break;
+    case 2:
+      FrontPanel::setPage(_active ? "DMX on" : "DMX off", _blackout ? "dark" : _netActive ? "Network" : "KNX");
+      break;
+    case 3: {
+      const uint16_t address = knx.individualAddress();
+      const unsigned area = address >> 12, line = (address >> 8) & 0x0F, device = address & 0xFF;
+      if (snprintf(line2, sizeof(line2), "%u.%u.%u", area, line, device) > 7) {
+        snprintf(line1, sizeof(line1), "KNX%u.%u", area, line);
+        snprintf(line2, sizeof(line2), ".%u", device);
+      }
+      FrontPanel::setPage(line1, line2);
+      break;
+    }
+    default:
+      FrontPanel::clearPage();
+      break;
+  }
+}
+
 void DmxModule::handleKeys() {
   switch (FrontPanel::pollKey()) {
     case FrontPanel::KEY_RESET:
@@ -406,6 +472,12 @@ void DmxModule::handleKeys() {
       break;
     case FrontPanel::KEY_LIGHTS_OFF:
       allOff();
+      break;
+    case FrontPanel::KEY_LIGHTS_TOGGLE:
+      toggleLights();
+      break;
+    case FrontPanel::KEY_PAGE:
+      nextPage();
       break;
     default:
       break;

@@ -118,8 +118,8 @@ powershell -ExecutionPolicy Bypass -File scripts\knxprod-erstellen.ps1
 
 ### Inbetriebnahme
 
-Programmiermodus zum Vergeben der physikalischen Adresse: RESTART auf der Frontplatine 2 s halten oder BOOT auf dem
-XIAO drücken.
+Programmiermodus zum Vergeben der physikalischen Adresse: RESTART auf der Frontplatine 2 s halten, bei der
+Frontplatine v0.3 PROG kurz drücken, oder BOOT auf dem XIAO drücken.
 
 ## Verhalten
 
@@ -135,12 +135,26 @@ XIAO drücken.
   hell). Dimmer unterstützen 1, 4, 5, 9, 10 und 11. „Effekt Start/Stopp“ startet den in der ETS gewählten Effekt, „Effekt wählen“
   (DPT 5.010) einen beliebigen, 0 stoppt. Helligkeit und Dimmen wirken weiter; Ausschalten oder eine neue Farbe
   beenden den Effekt. Art-Net/sACN hat auch vor Effekten Vorrang.
-- Zwei WS2812 auf einer neuen Frontplatine (Datenleitung an J3 Pin 5) zeigen die Farbe der Leuchten 1 und 2, so wie
+- Zwei WS2812 auf der Frontplatine v0.3 (Datenleitung an J3 Pin 5) zeigen die Farbe der Leuchten 1 und 2, so wie
   sie auf dem DMX-Bus ausgegeben wird, also auch bei Effekten und Art-Net/sACN. Weißanteil und Dimmer erscheinen
   warmweiß. Die maximale Helligkeit ist in der ETS einstellbar (Vorgabe 60 %, 0 % schaltet die LEDs ab).
-  Dazu in `platformio.ini` das Build-Flag `STATUS_LEDS` aktivieren, **nicht** bei den bisherigen
-  Frontplatinen: Dort liegt der INT-Ausgang des PCF8574 auf dieser Leitung.
 - Die Statusobjekte der Leuchten melden den KNX-Sollwert, nicht den Art-Net-Wert.
+
+### Frontplatine v0.3
+
+In `platformio.ini` das Build-Flag `FRONT_PANEL_V03` aktivieren (Semikolon entfernen). **Nicht** bei den bisherigen
+Frontplatinen: Sie sind anders belegt, und der INT-Ausgang des PCF8574 liegt dort auf der Datenleitung der WS2812.
+
+| PCF8574 | Bauteil | Funktion |
+|---|---|---|
+| P0 | LED NET | leuchtet bei Netzwerkverbindung, wird bei Art-Net/sACN-Empfang kurz dunkel |
+| P1 | LED DMX | leuchtet, solange die DMX-Ausgabe aktiv ist; aus, wenn das Bild eingefroren ist |
+| P2 | LED PROG | KNX-Programmiermodus |
+| P4 | Taster LICHT | Licht aus und wieder an. „Aus“ gilt auch gegenüber Art-Net/sACN, bis LICHT erneut gedrückt wird oder, ohne Netzwerkdaten, KNX eine Leuchte einschaltet |
+| P5 | Taster ANZEIGE | blättert: IP-Adresse, Protokoll und Universum, Ausgabe und Quelle, KNX-Adresse |
+| P6 | Taster PROG | kurz: Programmiermodus ein/aus, 5 s halten: Neustart |
+
+Bei dunklem Display weckt der erste Tastendruck nur das Display.
 
 ## Lizenz
 

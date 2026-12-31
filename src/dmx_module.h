@@ -55,6 +55,8 @@ class DmxModule : public OpenKNX::Module {
   void updateStatusLeds();
   void setActive(bool active);
   void allOff();
+  void toggleLights();
+  void nextPage();
   void sendState(GroupObject &ko, bool value, const Dpt &dpt);
 
   DmxChannel _channels[DMX_ChannelCount];
@@ -65,7 +67,8 @@ class DmxModule : public OpenKNX::Module {
   uint32_t _netTimeoutMs = 10000;
 
   uint8_t _netSlots[DmxOutput::SLOTS] = {0};
-  uint8_t _outSlots[DmxOutput::SLOTS] = {0};
+  uint8_t _outSlots[DmxOutput::SLOTS] = {0};    // Bild ohne Dunkelschaltung
+  uint8_t _shownSlots[DmxOutput::SLOTS] = {0};  // tatsaechlich ausgegeben
   bool _netActive = false;
   uint32_t _lastPacket = 0;
   uint32_t _lastTick = 0;
@@ -78,6 +81,11 @@ class DmxModule : public OpenKNX::Module {
 
   bool _active = true;
   bool _lightsOn = false;
+  // Taster LICHT: Ausgabe bleibt dunkel, auch gegenueber Art-Net/sACN
+  bool _blackout = false;
+  uint8_t _savedBrightness[DMX_ChannelCount] = {0};  // 0 = war aus
+  uint8_t _savedEffect[DMX_ChannelCount] = {0};
+  uint8_t _page = 0;
   bool _fault = false;
   bool _progMode = false;
 };
